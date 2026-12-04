@@ -92,6 +92,31 @@ describe("PG-011 예약 조회·취소", () => {
     expect((await response.json()).items).toHaveLength(1);
   });
 
+  test("PG-011 설명회 조회: 학생 이름 또는 연락처가 다르면 새 예약을 돌려주지 않는다", async () => {
+    await createEventReservation(
+      makeRequest("POST", "/api/event-reservations", {
+        body: eventReservationBody(content.openEventId, { name: NAME, studentName: "학생A", phone: PHONE }),
+      }),
+    );
+
+    expect((await (await lookup("학생B", PHONE)).json()).items).toHaveLength(0);
+    expect((await (await lookup("학생A", "010-0000-9999")).json()).items).toHaveLength(0);
+    expect((await (await lookup("학생A", PHONE)).json()).items).toHaveLength(1);
+  });
+
+  test("PG-011 설명회 조회: 학생 이름 없는 기존 예약은 연락처가 맞으면 돌려준다", async () => {
+    await db.eventReservation.create({
+      data: {
+        eventId: content.openEventId, name: "기존신청자", studentName: null, phone: PHONE,
+        grade: "초등학교 4학년", attendeeCount: 1, privacyConsentAt: new Date(),
+        retentionPolicyVersion: "test", idempotencyKey: "legacy-reservation-0001",
+      },
+    });
+
+    expect((await (await lookup("아무학생", PHONE)).json()).items).toHaveLength(1);
+    expect((await (await lookup("아무학생", "010-0000-9999")).json()).items).toHaveLength(0);
+  });
+
   test("PG-011 예약 취소: 건별로 취소하면 상태만 CANCELLED가 된다", async () => {
     const created = await createCourseApplication(
       makeRequest("POST", "/api/course-applications", {
