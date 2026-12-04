@@ -220,6 +220,23 @@ export default async function AdminCoursesPage({ searchParams }: CoursesPageProp
                               intakeOpen: course.intakeOpen,
                             }}
                           />
+                          <details>
+                            <summary className="cursor-pointer font-bold text-brand">복사해서 새 강좌 만들기</summary>
+                            <p className="my-2 text-muted">기존 내용을 가져옵니다. 개강일은 새로 정하고 접수는 마감 상태로 시작합니다.</p>
+                            <CourseCreateForm
+                              campusOptions={campusOptions}
+                              defaults={{
+                                campusId: course.campusId,
+                                title: course.title,
+                                sectionTitle: course.sectionTitle,
+                                gradeTitle: course.gradeTitle,
+                                scheduleText: course.scheduleText,
+                                startDate: "",
+                                displayOrder: list.total + 1,
+                                intakeOpen: false,
+                              }}
+                            />
+                          </details>
                           <CourseDeleteButton
                             courseId={course.id}
                             title={course.title}
