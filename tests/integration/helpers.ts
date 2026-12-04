@@ -236,6 +236,7 @@ export function eventReservationBody(
   return {
     eventId,
     name: "김학부모",
+    studentName: "홍길동",
     phone: "010-2222-3333",
     grade: "초4",
     attendeeCount: 2,
