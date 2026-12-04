@@ -51,6 +51,13 @@ export async function searchMembers(input: MemberSearchInput): Promise<MemberLis
           OR: [
             { loginId: { contains: keyword, mode: "insensitive" as const } },
             { name: { contains: keyword, mode: "insensitive" as const } },
+            { phone: { contains: keyword } },
+            // 상태 이름으로도 바로 찾을 수 있게 한다. 탭과 같은 결과를 낸다.
+            ...(keyword === "정상" || keyword === "이용 중"
+              ? [{ status: "ACTIVE" as const }]
+              : []),
+            ...(keyword === "차단" ? [{ status: "BLOCKED" as const }] : []),
+            ...(keyword === "탈퇴" ? [{ status: "WITHDRAWN" as const }] : []),
           ],
         }
       : {}),
