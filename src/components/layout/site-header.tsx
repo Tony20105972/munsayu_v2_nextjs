@@ -61,6 +61,9 @@ export function SiteHeader() {
             <Link href="/register" className="u-link">
               회원가입
             </Link>
+            <Link href="/admin" className="u-link">
+              관리자
+            </Link>
           </div>
         </div>
       </div>
@@ -176,6 +179,15 @@ export function SiteHeader() {
                   </ul>
                 </li>
               ))}
+              <li>
+                <Link
+                  href="/admin"
+                  className="u-link u-tap-target flex items-center py-1 text-sm font-bold text-ink hover:text-brand"
+                  onClick={closeAll}
+                >
+                  관리자
+                </Link>
+              </li>
             </ul>
           </div>
         ) : null}
