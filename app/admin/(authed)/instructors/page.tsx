@@ -203,9 +203,6 @@ export default async function AdminInstructorsPage() {
       </AdminPanel>
 
       <AdminPanel title="강사 추가" headingId="instructor-create">
-        <p className="mb-3 text-xs text-muted">
-          사진은 「이미지 관리」에서 먼저 올린 뒤 아래에서 고릅니다.
-        </p>
         <InstructorCreateForm photoChoices={photoChoices} />
       </AdminPanel>
 
