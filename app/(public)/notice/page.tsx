@@ -83,7 +83,10 @@ async function NoticeTable({ searchParams }: NoticeListPageProps) {
               </tr>
             ) : (
               rows.map((notice) => (
-                <tr key={notice.id} className="border-b border-line last:border-b-0">
+                <tr
+                  key={notice.id}
+                  className="border-b border-line transition-colors duration-[var(--motion-base)] last:border-b-0 hover:bg-canvas"
+                >
                   <td className="px-5 py-4 text-muted">
                     {notice.pinned ? (
                       <span className="rounded-full bg-brand px-2.5 py-1 text-xs font-bold text-white">
@@ -96,7 +99,7 @@ async function NoticeTable({ searchParams }: NoticeListPageProps) {
                   <td className="px-5 py-4">
                     <Link
                       href={`/notice/${notice.id}`}
-                      className="font-bold text-ink hover:text-brand hover:underline"
+                      className="u-link font-bold text-ink hover:text-brand focus-visible:text-brand"
                     >
                       {notice.title}
                     </Link>
@@ -122,8 +125,8 @@ async function NoticeTable({ searchParams }: NoticeListPageProps) {
               aria-current={number === list.page ? "page" : undefined}
               className={
                 number === list.page
-                  ? "rounded-md bg-brand px-3 py-2 text-sm font-bold text-white"
-                  : "rounded-md border border-line bg-surface px-3 py-2 text-sm font-bold text-ink hover:bg-canvas"
+                  ? "u-tap-target inline-flex items-center justify-center rounded-md bg-brand px-3 py-2 text-sm font-bold text-white"
+                  : "u-btn u-tap-target inline-flex items-center justify-center rounded-md border border-line bg-surface px-3 py-2 text-sm font-bold text-ink hover:bg-canvas focus-visible:bg-canvas"
               }
             >
               {number}

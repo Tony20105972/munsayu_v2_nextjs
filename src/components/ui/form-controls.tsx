@@ -1,7 +1,7 @@
 import type { InputHTMLAttributes, ReactNode } from "react";
 
 const CONTROL_CLASS =
-  "w-full rounded-md border border-line bg-surface px-3 py-2.5 text-sm text-ink placeholder:text-muted/70";
+  "w-full rounded-md border border-line bg-surface px-3 py-2.5 text-sm text-ink placeholder:text-muted/70 transition-colors duration-[var(--motion-base)] focus:border-brand focus-visible:border-brand";
 
 type FieldShellProps = {
   controlId: string;
@@ -222,7 +222,7 @@ export function RadioGroupField({
               />
               <label
                 htmlFor={optionId}
-                className="inline-flex cursor-pointer items-center rounded-full border border-line bg-surface px-4 py-2 text-sm text-ink peer-checked:border-brand peer-checked:bg-brand peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent"
+                className="inline-flex min-h-11 cursor-pointer items-center rounded-full border border-line bg-surface px-4 py-2 text-sm text-ink transition-colors duration-[var(--motion-base)] peer-checked:border-brand peer-checked:bg-brand peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent"
               >
                 {option.label}
               </label>
@@ -297,11 +297,11 @@ export function SubmitButton({
   variant = "primary",
 }: SubmitButtonProps) {
   const base =
-    "w-full rounded-md px-5 py-3 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-60";
+    "u-btn u-tap-target w-full rounded-md px-5 py-3 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-60";
   const tone =
     variant === "primary"
-      ? "bg-brand text-white hover:bg-brand-dark"
-      : "border border-line bg-surface text-ink hover:bg-canvas";
+      ? "bg-brand text-white hover:bg-brand-dark focus-visible:bg-brand-dark"
+      : "border border-line bg-surface text-ink hover:bg-canvas focus-visible:bg-canvas";
 
   return (
     <button type="submit" disabled={pending} className={`${base} ${tone}`}>
@@ -436,7 +436,7 @@ export function CheckboxGroupField({
               />
               <label
                 htmlFor={optionId}
-                className="inline-flex cursor-pointer items-center rounded-full border border-line bg-surface px-4 py-2 text-sm text-ink peer-checked:border-brand peer-checked:bg-brand peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent"
+                className="inline-flex min-h-11 cursor-pointer items-center rounded-full border border-line bg-surface px-4 py-2 text-sm text-ink transition-colors duration-[var(--motion-base)] peer-checked:border-brand peer-checked:bg-brand peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent"
               >
                 {option.label}
               </label>
@@ -490,7 +490,7 @@ export function FileField({
         required={required}
         aria-invalid={hasError || undefined}
         aria-describedby={hasError ? errorId : undefined}
-        className="w-full rounded-md border border-line bg-surface px-3 py-2.5 text-sm text-ink file:mr-3 file:rounded-md file:border-0 file:bg-canvas file:px-3 file:py-1.5 file:text-sm file:font-bold file:text-ink"
+        className="w-full rounded-md border border-line bg-surface px-3 py-2.5 text-sm text-ink transition-colors duration-[var(--motion-base)] focus:border-brand focus-visible:border-brand file:mr-3 file:rounded-md file:border-0 file:bg-canvas file:px-3 file:py-1.5 file:text-sm file:font-bold file:text-ink"
       />
     </FieldShell>
   );

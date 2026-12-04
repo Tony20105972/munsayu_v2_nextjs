@@ -26,8 +26,24 @@
     "Malgun Gothic", "맑은 고딕", system-ui, sans-serif;
 }
 
+/*
+ * 공개 화면 인터랙션 공통 모션 값. 전환은 transform·opacity·color·border·box-shadow만
+ * 쓰고 150~250ms 안에서 움직인다. 값은 이 한 곳에서만 바꾼다.
+ */
+:root {
+  --motion-fast: 150ms;
+  --motion-base: 200ms;
+  --motion-slow: 250ms;
+  --motion-ease: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
 * {
   box-sizing: border-box;
+}
+
+html {
+  /* 모바일 탭 시 기본 회색 하이라이트를 끈다. 대신 각 요소의 :active 효과로 대체한다. */
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
@@ -41,6 +57,153 @@ body {
   outline: 3px solid var(--color-accent);
   outline-offset: 2px;
 }
+
+/*
+ * 최소 터치 영역 44×44px. 보이는 아이콘·점 크기는 그대로 두고 요소 자체의 박스를
+ * 늘린다. 겹치는 가상 레이어를 쓰면 이웃 요소의 클릭을 가로채므로 쓰지 않는다.
+ */
+.u-tap-target {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+/*
+ * 카드 인터랙션. 데스크톱은 테두리·그림자 강조(들어올림 금지), 모바일은 눌림 피드백.
+ * `rounded-xl border border-line bg-surface` 조합을 쓰는 모든 카드에 이 클래스를 더한다.
+ */
+.u-card {
+  transition:
+    border-color var(--motion-base) var(--motion-ease),
+    box-shadow var(--motion-base) var(--motion-ease),
+    opacity var(--motion-fast) var(--motion-ease);
+}
+
+@media (hover: hover) {
+  .u-card:hover {
+    border-color: var(--color-brand);
+    box-shadow: 0 6px 20px -8px rgb(18 40 27 / 0.25);
+  }
+}
+
+.u-card:focus-within {
+  border-color: var(--color-brand);
+  box-shadow: 0 6px 20px -8px rgb(18 40 27 / 0.25);
+}
+
+@media (hover: none) {
+  .u-card:active {
+    opacity: 0.88;
+  }
+}
+
+/*
+ * 글자 링크. 데스크톱은 밑줄이 왼쪽에서 그어진다. 버튼 모양 링크(배경이 있는)에는
+ * 쓰지 않는다 — 버튼은 배경·글자색 전환만 한다.
+ */
+.u-link {
+  position: relative;
+  text-decoration: none;
+}
+
+.u-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  height: 1px;
+  width: 100%;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--motion-base) var(--motion-ease);
+}
+
+@media (hover: hover) {
+  .u-link:hover::after {
+    transform: scaleX(1);
+  }
+}
+
+.u-link:focus-visible::after {
+  transform: scaleX(1);
+}
+
+@media (hover: none) {
+  .u-link:active {
+    opacity: 0.75;
+  }
+}
+
+/*
+ * 버튼·칩 모양 인터랙션 전환. 색은 각 요소의 Tailwind hover:/focus-visible: 클래스가
+ * 정하고, 여기서는 전환 시간·눌림 피드백만 더한다.
+ */
+.u-btn {
+  transition:
+    background-color var(--motion-base) var(--motion-ease),
+    color var(--motion-base) var(--motion-ease),
+    border-color var(--motion-base) var(--motion-ease),
+    box-shadow var(--motion-base) var(--motion-ease),
+    transform var(--motion-fast) var(--motion-ease);
+}
+
+@media (hover: none) {
+  .u-btn:active {
+    transform: scale(0.97);
+  }
+}
+
+@media (hover: hover) {
+  .u-btn:active {
+    transform: scale(0.98);
+  }
+}
+
+/*
+ * 원형·화살표 버튼(캐러셀 이전/다음 등). 배경을 진하게 하고 아이콘을 살짝 옮긴다.
+ */
+.u-icon-btn {
+  transition:
+    background-color var(--motion-base) var(--motion-ease),
+    box-shadow var(--motion-base) var(--motion-ease);
+}
+
+.u-icon-btn svg,
+.u-icon-btn > span {
+  transition: transform var(--motion-base) var(--motion-ease);
+}
+
+@media (hover: hover) {
+  .u-icon-btn:hover {
+    background-color: rgb(0 0 0 / 0.55);
+  }
+
+  .u-icon-btn:hover.u-icon-btn--prev svg,
+  .u-icon-btn:hover.u-icon-btn--prev > span {
+    transform: translateX(-2px);
+  }
+
+  .u-icon-btn:hover.u-icon-btn--next svg,
+  .u-icon-btn:hover.u-icon-btn--next > span {
+    transform: translateX(2px);
+  }
+}
+
+.u-icon-btn:focus-visible {
+  background-color: rgb(0 0 0 / 0.55);
+}
+
+@media (hover: none) {
+  .u-icon-btn:active {
+    transform: scale(0.93);
+    background-color: rgb(0 0 0 / 0.55);
+  }
+}
+
+/*
+ * prefers-reduced-motion 은 위쪽 전역 규칙(* 선택자)이 모든 transition-duration 을
+ * 0.01ms 로 낮춘다. 이 파일의 .u-* 클래스도 그 규칙을 그대로 따른다.
+ */
 
 /*
  * 홈 상단 배너 슬라이드. 레거시도 CSS background 로 사진을 돌렸다. (EV-0012)
@@ -182,4 +345,35 @@ body {
   background: var(--color-canvas);
   padding: 0.75rem;
   border-radius: 0.5rem;
+}
+
+/*
+ * /sub/Facility 카톡상담 카드. 레거시 관찰값 그대로 OBSERVED(2026-12-04, 운영 사이트
+ * 읽기 전용 관찰) 페이지 전용 변수로 둔다. 사이트 공통 --color-accent(주황)와는 다른
+ * 레거시 전용 남색 그라데이션·호박색이라 전역 토큰에 넣지 않았다.
+ */
+.facility-contact-card {
+  --facility-contact-grad-start: #0f2d52;
+  --facility-contact-grad-end: #1e3a8a;
+  --facility-contact-accent: #ffc107;
+  --facility-contact-accent-ink: #212529;
+  background: linear-gradient(
+    135deg,
+    var(--facility-contact-grad-start) 0%,
+    var(--facility-contact-grad-end) 100%
+  );
+}
+
+/*
+ * 시설안내 캐러셀. 새 라이브러리 없이 opacity 크로스페이드만 쓴다.
+ * 슬라이드는 항상 DOM 에 있고(검색엔진·스크린리더), 보이지 않는 장만 pointer-events 를 끈다.
+ */
+.facility-carousel-slide {
+  transition: opacity var(--motion-slow) var(--motion-ease);
+}
+
+.facility-carousel-dot {
+  transition:
+    background-color var(--motion-base) var(--motion-ease),
+    transform var(--motion-base) var(--motion-ease);
 }

@@ -38,7 +38,7 @@ function SlideButtons({ banner }: { banner: HomeBannerView }) {
       {primary ? (
         <Link
           href={banner.primaryHref}
-          className="rounded-md bg-accent px-6 py-3 text-sm font-bold text-ink hover:bg-accent-soft"
+          className="u-btn u-tap-target rounded-md bg-accent px-6 py-3 text-sm font-bold text-ink hover:bg-accent-soft focus-visible:bg-accent-soft"
         >
           {banner.primaryLabel}
         </Link>
@@ -46,7 +46,7 @@ function SlideButtons({ banner }: { banner: HomeBannerView }) {
       {secondary ? (
         <Link
           href={banner.secondaryHref}
-          className="rounded-md border border-white/60 px-6 py-3 text-sm font-bold text-white hover:bg-white/10"
+          className="u-btn u-tap-target rounded-md border border-white/60 px-6 py-3 text-sm font-bold text-white hover:bg-white/10 focus-visible:bg-white/10"
         >
           {banner.secondaryLabel}
         </Link>
@@ -175,7 +175,7 @@ export function HomeQuickLinks() {
           <Link
             key={item.label}
             href={item.href}
-            className="bg-surface px-4 py-8 text-center text-sm font-bold text-ink hover:bg-canvas"
+            className="u-btn u-tap-target bg-surface px-4 py-8 text-center text-sm font-bold text-ink hover:bg-canvas focus-visible:bg-canvas"
           >
             {item.label}
           </Link>

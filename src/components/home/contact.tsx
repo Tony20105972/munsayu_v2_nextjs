@@ -24,13 +24,13 @@ export function HomeConsult() {
             href={EXTERNAL_LINKS.kakaoChannel}
             target="_blank"
             rel="noreferrer noopener"
-            className="rounded-md bg-accent px-6 py-3 text-sm font-bold text-ink hover:bg-accent-soft"
+            className="u-btn u-tap-target rounded-md bg-accent px-6 py-3 text-sm font-bold text-ink hover:bg-accent-soft focus-visible:bg-accent-soft"
           >
             카카오톡 상담
           </a>
           <a
             href={DAECHI.telHref}
-            className="rounded-md border border-line px-6 py-3 text-sm font-bold text-ink hover:bg-canvas"
+            className="u-btn u-tap-target rounded-md border border-line px-6 py-3 text-sm font-bold text-ink hover:bg-canvas focus-visible:bg-canvas"
           >
             전화 상담
           </a>
@@ -66,7 +66,7 @@ export function HomeEventNotice({ retentionPolicy }: { retentionPolicy: string }
 
         <Link
           href="/sub/Presentation"
-          className="mt-8 inline-block rounded-md bg-accent px-6 py-3 text-sm font-bold text-ink hover:bg-accent-soft"
+          className="u-btn u-tap-target mt-8 inline-flex items-center justify-center rounded-md bg-accent px-6 py-3 text-sm font-bold text-ink hover:bg-accent-soft focus-visible:bg-accent-soft"
         >
           설명회 일정 확인 및 예약
         </Link>

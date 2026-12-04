@@ -99,7 +99,7 @@ export function DiagnosisSection({
           href={diagnosisUrl}
           target="_blank"
           rel="noreferrer noopener"
-          className="rounded-md bg-brand px-6 py-3 text-sm font-bold text-white hover:bg-brand-dark"
+          className="u-btn u-tap-target rounded-md bg-brand px-6 py-3 text-sm font-bold text-white hover:bg-brand-dark focus-visible:bg-brand-dark"
         >
           문해력 진단 신청
         </a>
@@ -107,13 +107,13 @@ export function DiagnosisSection({
           href={EXTERNAL_LINKS.kakaoChannel}
           target="_blank"
           rel="noreferrer noopener"
-          className="rounded-md border border-line bg-surface px-6 py-3 text-sm font-bold text-ink hover:bg-canvas"
+          className="u-btn u-tap-target rounded-md border border-line bg-surface px-6 py-3 text-sm font-bold text-ink hover:bg-canvas focus-visible:bg-canvas"
         >
           카카오톡 상담
         </a>
         <a
           href={DAECHI.telHref}
-          className="rounded-md border border-line bg-surface px-6 py-3 text-sm font-bold text-ink hover:bg-canvas"
+          className="u-btn u-tap-target rounded-md border border-line bg-surface px-6 py-3 text-sm font-bold text-ink hover:bg-canvas focus-visible:bg-canvas"
         >
           전화 상담 {DAECHI.phone}
         </a>

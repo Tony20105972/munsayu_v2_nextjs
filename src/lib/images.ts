@@ -35,21 +35,72 @@ export const HOME_HERO_BACKGROUNDS = [
 ] as const;
 
 /**
+ * 캐러셀 슬라이드 한 장의 사진+문구. 레거시 Bootstrap 캐러셀(`#facilityCarouselDeachi1`
+ * `#facilityCarouselBundang1`, `data-bs-interval="4000"`)을 2026-12-04 운영 사이트에서
+ * 다음 버튼을 4번씩 눌러 관찰했다(OBSERVED, 읽기 전용). 슬라이드마다 제목·설명이 서로
+ * 달라 `alt` 하나로는 담을 수 없었다.
+ */
+export type FacilitySlidePhoto = ImageAsset & {
+  heading: string;
+  body: string;
+};
+
+/**
  * `/sub/Facility` 학원 사진 8장. 레거시는 지점 탭마다 4장씩 슬라이드로 돌렸다.
  * `alt` 는 레거시처럼 빈 문자열이다(장식용). (EV-0012)
  */
-export const FACILITY_SLIDE_PHOTOS: Record<string, readonly ImageAsset[]> = {
+export const FACILITY_SLIDE_PHOTOS: Record<string, readonly FacilitySlidePhoto[]> = {
   daechi: [
-    { src: "/images/facility/facility-01.jpg", alt: "" },
-    { src: "/images/facility/facility-02.jpg", alt: "" },
-    { src: "/images/facility/facility-03.jpg", alt: "" },
-    { src: "/images/facility/facility-04.jpg", alt: "" },
+    {
+      src: "/images/facility/facility-01.jpg",
+      alt: "",
+      heading: "공간은 간결하게, 생각은 깊이 있게.",
+      body: "문해와 사유 대치는 밝은 색조와 투명한 시야, 절제된 목재의 온기를 담았습니다",
+    },
+    {
+      src: "/images/facility/facility-02.jpg",
+      alt: "",
+      heading: "열린 시야, 정돈된 동선",
+      body: "유리 파티션을 따라 교실로 이어지는 길. 공간의 흐름이 한눈에 들어오고, 이동하는 자리와 공부하는 자리는 구분됩니다. 밝고 단정한 분위기 속에서 교실을 찾고 오가는 시간이 자연스럽게 이어집니다.",
+    },
+    {
+      src: "/images/facility/facility-03.jpg",
+      alt: "",
+      heading: "자신의 책과 글에 집중하는 자리",
+      body: "개별 책상과 간결한 교실 구성은 아이가 자신의 책을 펼치고 글을 쓰는 데 시선을 두게 합니다. 과한 장식보다 차분한 배경을, 복잡한 배치보다 자리 사이의 여유를 소중히 여겼습니다.",
+    },
+    {
+      src: "/images/facility/facility-04.jpg",
+      alt: "",
+      heading: "배움의 자리와 운영의 자리를 구분합니다",
+      body: "교실과 구분된 교무 공간, 입구에서 이어지는 안내 데스크. 아이들이 배우는 자리와 학부모가 문의하는 흐름을 나누었습니다. 방문 안내부터 수업을 준비하는 일까지 각 공간의 역할을 분명하게 담았습니다.",
+    },
   ],
   bundang: [
-    { src: "/images/facility/facility-05.jpg", alt: "" },
-    { src: "/images/facility/facility-06.jpg", alt: "" },
-    { src: "/images/facility/facility-07.jpg", alt: "" },
-    { src: "/images/facility/facility-08.jpg", alt: "" },
+    {
+      src: "/images/facility/facility-05.jpg",
+      alt: "",
+      heading: "분책을 가까이, 배움을 편안하게.",
+      body: "문해와 사유 분당은 북카페와 독서 자리를 중심으로 책이 가까운 일상을 만듭니다.",
+    },
+    {
+      src: "/images/facility/facility-06.jpg",
+      alt: "",
+      heading: "책을 고르는 순간부터 시작되는 독서",
+      body: "손이 닿는 곳에 책이 있고, 펼쳐 읽을 자리가 있습니다. 문해와 사유 분당의 북카페는 아이가 관심 가는 책을 직접 고르고 잠시 머물러 읽을 수 있는 공간입니다. 책을 만나는 일이 특별한 과제가 아닌 익숙한 일상이 되도록 했습니다.",
+    },
+    {
+      src: "/images/facility/facility-07.jpg",
+      alt: "",
+      heading: "아이마다 편안한 읽기 자리",
+      body: "테이블에 책을 펼쳐 읽는 자리부터 서가 곁에 앉아 책장을 넘기는 자리까지. 다양한 독서 자리가 아이를 기다립니다. 밝은 색조와 목재의 온기 속에서, 책을 고른 뒤 편안히 앉아 읽는 시간이 이어집니다.",
+    },
+    {
+      src: "/images/facility/facility-08.jpg",
+      alt: "",
+      heading: "배움에 집중하고, 이동은 편안하게",
+      body: "교실을 오가는 길과 책을 읽고 글을 쓰는 자리를 구분했습니다. 아이들이 이동하는 흐름과 교사가 곁으로 다가가는 여유를 함께 살펴, 배움에 집중하면서도 편안하게 오갈 수 있도록 했습니다.",
+    },
   ],
 };
 
@@ -252,6 +303,11 @@ export type FacilityPhotoView = {
 /**
  * 관리자가 시설 사진을 하나도 등록하지 않았을 때 쓰는 기본값.
  * 지금 커밋돼 있는 지점별 4장 그대로다. (EV-0012)
+ *
+ * `caption` 에는 레거시 슬라이드 설명을 넣는다 — `prisma/seed.ts` 가 이 값을 그대로
+ * `FacilityPhoto.caption` 에 복사하므로, 관리자가 사진을 바꾸지 않는 한 운영 DB 에도
+ * 같은 문구가 남는다. 슬라이드 **제목**은 DB 에 저장하는 칸이 없어(AD-015 사진은
+ * 설명 한 줄만 받는다) `FACILITY_SLIDE_CAPTIONS` 에 따로 두고 사진 주소로 찾는다.
  */
 export const DEFAULT_FACILITY_PHOTOS: Record<string, readonly FacilityPhotoView[]> =
   Object.fromEntries(
@@ -260,7 +316,18 @@ export const DEFAULT_FACILITY_PHOTOS: Record<string, readonly FacilityPhotoView[
       photos.map((photo, index) => ({
         id: `default-${campusKey}-${index + 1}`,
         url: photo.src,
-        caption: photo.alt,
+        caption: photo.body,
       })),
     ]),
+  );
+
+/**
+ * 레거시 캐러셀 슬라이드 제목. 사진 주소(`/images/facility/facility-0N.jpg`)로 찾는다.
+ * 관리자가 기본 4장을 다른 사진으로 바꾸면 그 사진은 제목 없이 설명만 보여 준다.
+ */
+export const FACILITY_SLIDE_CAPTIONS: Record<string, { heading: string; body: string }> =
+  Object.fromEntries(
+    Object.values(FACILITY_SLIDE_PHOTOS)
+      .flat()
+      .map((photo) => [photo.src, { heading: photo.heading, body: photo.body }]),
   );

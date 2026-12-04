@@ -27,7 +27,7 @@ export function InstructorList({
       {instructors.map((instructor) => (
         <li
           key={instructor.id}
-          className="flex flex-col overflow-hidden rounded-xl border border-line bg-surface"
+          className="u-card flex flex-col overflow-hidden rounded-xl border border-line bg-surface"
         >
           <div className="relative aspect-3/4 w-full bg-canvas">
             <Image
@@ -48,7 +48,7 @@ export function InstructorList({
             </ul>
             <Link
               href="/sub/schedule.n"
-              className="mt-5 inline-block rounded-md border border-line px-4 py-2 text-center text-sm font-bold text-brand hover:bg-canvas"
+              className="u-btn u-tap-target mt-5 inline-flex items-center justify-center rounded-md border border-line px-4 py-2 text-center text-sm font-bold text-brand hover:bg-canvas focus-visible:bg-canvas"
             >
               수강 예약하기
             </Link>

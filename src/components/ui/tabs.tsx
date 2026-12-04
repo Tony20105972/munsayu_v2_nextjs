@@ -78,8 +78,8 @@ export function Tabs({ items, label }: TabsProps) {
               onKeyDown={(event) => handleKeyDown(event, index)}
               className={
                 isActive
-                  ? "-mb-px border-b-2 border-brand px-5 py-3 text-sm font-bold text-brand sm:text-base"
-                  : "-mb-px border-b-2 border-transparent px-5 py-3 text-sm font-bold text-muted hover:text-ink sm:text-base"
+                  ? "u-btn u-tap-target -mb-px border-b-2 border-brand px-5 py-3 text-sm font-bold text-brand sm:text-base"
+                  : "u-btn u-tap-target -mb-px border-b-2 border-transparent px-5 py-3 text-sm font-bold text-muted hover:text-ink focus-visible:text-ink sm:text-base"
               }
             >
               {item.label}

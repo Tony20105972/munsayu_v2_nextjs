@@ -24,8 +24,8 @@ export function CampusLinkTabs({ activeCampusId, label }: CampusLinkTabsProps) {
                 aria-current={isActive ? "page" : undefined}
                 className={
                   isActive
-                    ? "-mb-px inline-block border-b-2 border-brand px-6 py-4 text-base font-bold text-brand"
-                    : "-mb-px inline-block border-b-2 border-transparent px-6 py-4 text-base font-bold text-muted hover:text-ink"
+                    ? "u-btn u-tap-target -mb-px inline-flex items-center justify-center border-b-2 border-brand px-6 py-4 text-base font-bold text-brand"
+                    : "u-btn u-tap-target -mb-px inline-flex items-center justify-center border-b-2 border-transparent px-6 py-4 text-base font-bold text-muted hover:text-ink focus-visible:text-ink"
                 }
               >
                 {campus.name}
