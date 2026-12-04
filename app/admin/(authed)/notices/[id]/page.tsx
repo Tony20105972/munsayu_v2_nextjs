@@ -59,6 +59,22 @@ export default async function AdminNoticeEditPage({
         />
       </AdminPanel>
 
+      <AdminPanel title="이 공지를 복사해서 새로 쓰기" headingId="notice-copy">
+        <details>
+          <summary className="cursor-pointer font-bold text-brand">복사해서 새 공지 작성</summary>
+          <p className="my-3 text-muted">제목과 본문을 가져오고 게시 상태는 임시 저장으로 시작합니다. 첨부파일은 복사되지 않습니다.</p>
+          <NoticeForm
+            values={{
+              title: notice.title,
+              body: notice.body,
+              isPinned: false,
+              status: "DRAFT",
+              publishedAtLocal: "",
+            }}
+          />
+        </details>
+      </AdminPanel>
+
       <AdminPanel
         title="첨부파일"
         headingId="notice-attachments"
