@@ -1,5 +1,9 @@
 "use client";
 
+import { useState } from "react";
+import { uploadImageToLibrary } from "@/components/admin/media-upload";
+import { MEDIA_FILE_INPUT_ACCEPT } from "@/lib/contracts";
+
 import {
   AdminFieldGrid,
   AdminInlineNumber,
@@ -27,16 +31,37 @@ import {
 
 const BIO_HINT = "한 줄에 한 항목씩 적으면 공개 화면에서 목록으로 보입니다.";
 
-/** 보관함에 있는 사진 목록. 고르지 않으면 기본 이미지가 들어간다. (AD-015) */
-function photoOptions(choices: readonly MediaChoice[]): AdminOption[] {
-  return choices.map((choice) => ({
-    value: choice.id,
-    label: `${choice.filename} — ${choice.alt}`,
-  }));
+function InstructorPhotoField({ choices, initialId }: { choices: readonly MediaChoice[]; initialId?: string | null }) {
+  const [selected, setSelected] = useState(initialId ?? "");
+  const [uploaded, setUploaded] = useState<MediaChoice[]>([]);
+  const [message, setMessage] = useState("");
+  const [pending, setPending] = useState(false);
+  const allChoices = [...uploaded, ...choices];
+  const photo = allChoices.find((choice) => choice.id === selected);
+  async function upload(file: File | undefined) {
+    if (!file) return;
+    setPending(true);
+    setMessage("");
+    try {
+      const result = await uploadImageToLibrary(file, "강사 사진");
+      if (!result.ok) { setMessage(result.message); return; }
+      setUploaded((previous) => [{ ...result.data, replaceRecommended: false }, ...previous]);
+      setSelected(result.data.id);
+      setMessage("사진을 올렸습니다.");
+    } catch { setMessage("사진을 올리지 못했습니다. 다시 시도해 주세요."); }
+    finally { setPending(false); }
+  }
+  return <div className="space-y-2 sm:col-span-2">
+    <span className="block font-bold">강사 사진</span>
+    <div className="rounded-md border border-dashed border-line p-4" onDragOver={(event) => event.preventDefault()} onDrop={(event) => { event.preventDefault(); void upload(event.dataTransfer.files[0]); }}>
+      <p>사진을 끌어다 놓거나 파일을 선택하세요.</p>
+      <input type="file" accept={MEDIA_FILE_INPUT_ACCEPT} disabled={pending} onChange={(event) => void upload(event.target.files?.[0])} className="mt-2 min-h-11 w-full" />
+      {photo ? <img src={photo.url} alt={photo.alt} className="mt-2 h-32 w-24 object-cover" /> : null}
+      <p role="status">{pending ? "사진을 올리는 중입니다." : message}</p>
+    </div>
+    <label className="block">보관함에서 고르기 <select name="photoMediaId" value={selected} onChange={(event) => setSelected(event.target.value)} className="ml-2 min-h-11 rounded-md border border-line"><option value="">사진 없음(기본 이미지)</option>{allChoices.map((choice) => <option key={choice.id} value={choice.id}>{choice.filename}</option>)}</select></label>
+  </div>;
 }
-
-const PHOTO_HINT =
-  "「이미지 관리」에 올려 둔 사진에서 고릅니다. 고르지 않으면 기본 이미지가 들어갑니다.";
 
 export function InstructorCreateForm({
   photoChoices,
@@ -67,14 +92,7 @@ export function InstructorCreateForm({
             required
             errors={fieldErrors.profileCode}
           />
-          <AdminSelectField
-            name="photoMediaId"
-            label="강사 사진"
-            hint={PHOTO_HINT}
-            options={photoOptions(photoChoices)}
-            placeholder="사진 없음(기본 이미지)"
-            errors={fieldErrors.photoMediaId}
-          />
+          <InstructorPhotoField choices={photoChoices} />
           <div className="sm:col-span-2 lg:col-span-3">
             <AdminTextArea
               name="bio"
@@ -130,15 +148,7 @@ export function InstructorEditForm({
               required
               errors={fieldErrors.profileCode}
             />
-            <AdminSelectField
-              name="photoMediaId"
-              label="강사 사진"
-              hint={PHOTO_HINT}
-              options={photoOptions(photoChoices)}
-              defaultValue={photoMediaId ?? ""}
-              placeholder="사진 없음(기본 이미지)"
-              errors={fieldErrors.photoMediaId}
-            />
+            <InstructorPhotoField choices={photoChoices} initialId={photoMediaId} />
             <div className="sm:col-span-2 lg:col-span-3">
               <AdminTextArea
                 name="bio"
