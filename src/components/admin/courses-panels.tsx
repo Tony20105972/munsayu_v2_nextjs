@@ -130,8 +130,9 @@ export function CourseCreateForm({
   return (
     <AdminActionForm
       action={createCourseAction}
-      submitLabel="강좌 추가"
-      successMessage="강좌를 추가했습니다."
+      submitLabel="공개"
+      secondarySubmitLabel="임시저장"
+      successMessage="강좌를 저장했습니다."
       resetOnSuccess
     >
       {({ fieldErrors }) => (
@@ -157,7 +158,8 @@ export function CourseEditForm({
   return (
     <AdminActionForm
       action={updateCourseAction}
-      submitLabel="강좌 저장"
+      submitLabel="공개"
+      secondarySubmitLabel="임시저장"
       successMessage="강좌를 저장했습니다."
     >
       {({ fieldErrors }) => (

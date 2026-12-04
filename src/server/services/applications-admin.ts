@@ -15,6 +15,7 @@ import { db } from "@/server/db";
 import { takeForExport } from "@/server/lib/csv-export";
 import { notFound } from "@/server/errors";
 import { csvRows } from "@/server/lib/csv";
+import * as XLSX from "xlsx";
 import { summarizeFilter, writeAuditLog } from "@/server/services/audit";
 
 type CourseWhere = Prisma.CourseApplicationWhereInput;
@@ -225,6 +226,33 @@ export type CsvExportResult = {
   rowCount: number;
   auditId: string;
 };
+
+export type XlsxExportResult = { bytes: ArrayBuffer; rowCount: number; auditId: string };
+
+function exportDate(value: Date): string {
+  return new Intl.DateTimeFormat("ko-KR", {
+    timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit",
+    hour: "2-digit", minute: "2-digit", hour12: false,
+  }).format(value);
+}
+
+/** 현재 필터 결과를 한글 머리글·문자열 연락처로 된 단일 엑셀 시트로 만든다. */
+export async function exportApplicationsXlsx(actorUserId: string, filter: ApplicationExportInput): Promise<XlsxExportResult> {
+  let rows: string[][];
+  if (filter.kind === "course") {
+    const data = await takeForExport((take) => db.courseApplication.findMany({ where: courseWhere(filter), orderBy: { createdAt: "desc" }, take, include: { course: { select: { title: true, campus: { select: { name: true } } } } } }));
+    rows = [["구분", "신청 ID", "지점", "강좌", "학생 이름", "보호자 연락처", "학교", "과정", "학년", "상태", "신청 일시"], ...data.map((row) => ["강좌", row.id, row.course.campus.name, row.course.title, row.studentName, row.guardianPhone, row.schoolName, row.department, row.grade, row.status, exportDate(row.createdAt)])];
+  } else {
+    const data = await takeForExport((take) => db.eventReservation.findMany({ where: eventWhere(filter), orderBy: { createdAt: "desc" }, take, include: { event: { select: { title: true, campus: { select: { name: true } } } } } }));
+    rows = [["구분", "예약 ID", "지점", "설명회", "이름", "연락처", "학년", "참석 인원", "상태", "신청 일시"], ...data.map((row) => ["설명회", row.id, row.event.campus?.name ?? "", row.event.title, row.name, row.phone, row.grade, String(row.attendeeCount), row.status, exportDate(row.createdAt)])];
+  }
+  const sheet = XLSX.utils.aoa_to_sheet(rows.map((row) => row.map((value) => ({ t: "s", v: value }))));
+  sheet["!cols"] = rows[0].map((header) => ({ wch: Math.max(12, header.length + 4) }));
+  const book = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(book, sheet, filter.kind === "course" ? "강좌 신청" : "설명회 예약");
+  const audit = await writeAuditLog({ actorUserId, action: "CSV_EXPORT", resourceType: filter.kind === "course" ? "CourseApplication" : "EventReservation", filterSummary: summarizeFilter(filterNames(filter), rows.length - 1) });
+  return { bytes: XLSX.write(book, { type: "array", bookType: "xlsx" }) as ArrayBuffer, rowCount: rows.length - 1, auditId: audit.id };
+}
 
 /**
  * AD-013 현재 필터 결과 **전체**를 CSV로 내보낸다. 페이지 범위가 아니다. (ASM-006)

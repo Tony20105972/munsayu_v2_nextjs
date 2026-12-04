@@ -36,7 +36,7 @@ function pick(value: string | string[] | undefined): string | undefined {
   return first === "" ? undefined : first;
 }
 
-/** CSV 내보내기 주소. 페이지 범위가 아니라 **필터 결과 전체**를 내보낸다. (ASM-006) */
+/** 엑셀 내보내기 주소. 페이지 범위가 아니라 **필터 결과 전체**를 내보낸다. (ASM-006) */
 function exportHref(filter: ApplicationFilterInput): string {
   const params = new URLSearchParams({ kind: filter.kind });
   if (filter.campusId) params.set("campusId", filter.campusId);
@@ -107,7 +107,7 @@ export default async function AdminApplicationsPage({
           href={exportHref(filter)}
           className="rounded-md border border-accent/60 bg-accent/10 px-3 py-2 text-sm font-bold text-ink hover:bg-accent/20"
         >
-          현재 조건 전체 CSV 내려받기
+          엑셀로 받기
         </a>
       </AdminPageHeading>
 

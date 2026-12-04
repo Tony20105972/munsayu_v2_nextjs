@@ -9,9 +9,11 @@ import {
   changePasswordSchema,
   applicationRevealSchema,
   courseIntakeChangeSchema,
+  courseDraftSchema,
   courseUpsertSchema,
   cuidLikeIdSchema,
   eventStatusChangeSchema,
+  eventDraftSchema,
   eventStatusOptionSchema,
   eventUpsertSchema,
   instructorTeamCreateSchema,
@@ -38,16 +40,20 @@ import {
 } from "@/server/services/applications-admin";
 import {
   createCourse,
+  createCourseDraft,
   deleteCourse,
   setCourseIntake,
   updateCourse,
+  updateCourseDraft,
 } from "@/server/services/courses";
 import {
   changeEventStatus,
   createEvent,
+  createEventDraft,
   createEventStatusOption,
   deleteEvent,
   updateEvent,
+  updateEventDraft,
 } from "@/server/services/events";
 import {
   createInstructor,
@@ -229,10 +235,12 @@ function eventUpsertInput(formData: FormData): Record<string, unknown> {
 export async function createEventAction(formData: FormData): Promise<ActionResult> {
   try {
     await requireAdminFromCookies();
-    const parsed = parseInput(eventUpsertSchema, eventUpsertInput(formData));
+    const isDraft = formData.get("publicationStatus") === "DRAFT";
+    const parsed = parseInput(isDraft ? eventDraftSchema : eventUpsertSchema, eventUpsertInput(formData));
     if (!parsed.ok) return parsed.failure;
 
-    await createEvent(parsed.value);
+    if (isDraft) await createEventDraft(parsed.value);
+    else await createEvent(parsed.value as import("@/lib/contracts").EventUpsertInput);
     revalidateAdmin("/admin/events", "/admin", "/sub/Presentation");
     return success();
   } catch (error) {
@@ -246,10 +254,12 @@ export async function updateEventAction(formData: FormData): Promise<ActionResul
     const eventId = cuidLikeIdSchema.safeParse(formData.get("eventId"));
     if (!eventId.success) return failure("설명회를 찾을 수 없습니다.");
 
-    const parsed = parseInput(eventUpsertSchema, eventUpsertInput(formData));
+    const isDraft = formData.get("publicationStatus") === "DRAFT";
+    const parsed = parseInput(isDraft ? eventDraftSchema : eventUpsertSchema, eventUpsertInput(formData));
     if (!parsed.ok) return parsed.failure;
 
-    await updateEvent(eventId.data, parsed.value);
+    if (isDraft) await updateEventDraft(eventId.data, parsed.value);
+    else await updateEvent(eventId.data, parsed.value as import("@/lib/contracts").EventUpsertInput);
     revalidateAdmin(
       "/admin/events",
       `/admin/events/${eventId.data}`,
@@ -446,10 +456,12 @@ function courseUpsertInput(formData: FormData): Record<string, unknown> {
 export async function createCourseAction(formData: FormData): Promise<ActionResult> {
   try {
     await requireAdminFromCookies();
-    const parsed = parseInput(courseUpsertSchema, courseUpsertInput(formData));
+    const isDraft = formData.get("publicationStatus") === "DRAFT";
+    const parsed = parseInput(isDraft ? courseDraftSchema : courseUpsertSchema, courseUpsertInput(formData));
     if (!parsed.ok) return parsed.failure;
 
-    await createCourse(parsed.value);
+    if (isDraft) await createCourseDraft(parsed.value);
+    else await createCourse(parsed.value as import("@/lib/contracts").CourseUpsertInput);
     revalidateAdmin("/admin/courses", "/admin", "/sub/schedule.n", "/sub/schedule.g");
     return success();
   } catch (error) {
@@ -463,10 +475,12 @@ export async function updateCourseAction(formData: FormData): Promise<ActionResu
     const courseId = cuidLikeIdSchema.safeParse(formData.get("courseId"));
     if (!courseId.success) return failure("강좌를 찾을 수 없습니다.");
 
-    const parsed = parseInput(courseUpsertSchema, courseUpsertInput(formData));
+    const isDraft = formData.get("publicationStatus") === "DRAFT";
+    const parsed = parseInput(isDraft ? courseDraftSchema : courseUpsertSchema, courseUpsertInput(formData));
     if (!parsed.ok) return parsed.failure;
 
-    await updateCourse(courseId.data, parsed.value);
+    if (isDraft) await updateCourseDraft(courseId.data, parsed.value);
+    else await updateCourse(courseId.data, parsed.value as import("@/lib/contracts").CourseUpsertInput);
     revalidateAdmin("/admin/courses", "/sub/schedule.n", "/sub/schedule.g");
     return success();
   } catch (error) {

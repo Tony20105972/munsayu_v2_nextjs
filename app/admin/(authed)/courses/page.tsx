@@ -180,7 +180,10 @@ export default async function AdminCoursesPage({ searchParams }: CoursesPageProp
                     <td className={ADMIN_TD_CLASS}>{course.sectionTitle ?? "-"}</td>
                     <td className={ADMIN_TD_CLASS}>{course.gradeTitle ?? "-"}</td>
                     <th scope="row" className={`${ADMIN_TD_CLASS} font-bold`}>
-                      {course.title}
+                      {course.title || "(제목 없음)"}
+                      {course.publicationStatus === "DRAFT" ? (
+                        <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-xs font-bold text-amber-900">임시저장</span>
+                      ) : null}
                     </th>
                     <td className={ADMIN_TD_CLASS}>{course.scheduleText ?? "-"}</td>
                     <td className={ADMIN_TD_CLASS}>
@@ -210,7 +213,7 @@ export default async function AdminCoursesPage({ searchParams }: CoursesPageProp
                             courseId={course.id}
                             campusOptions={campusOptions}
                             defaults={{
-                              campusId: course.campusId,
+                              campusId: course.campusId ?? "",
                               title: course.title,
                               sectionTitle: course.sectionTitle,
                               gradeTitle: course.gradeTitle,

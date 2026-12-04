@@ -1,6 +1,7 @@
 import "server-only";
 import type { Course } from "@prisma/client";
 import type {
+  CourseDraftInput,
   CourseIntakeChangeInput,
   CourseUpsertInput,
   PaginationInput,
@@ -25,7 +26,7 @@ export async function listPublicCourses(options: {
   campusId?: string;
 }): Promise<PublicCourse[]> {
   const courses = await db.course.findMany({
-    where: options.campusId ? { campusId: options.campusId } : {},
+    where: { publicationStatus: "PUBLISHED", ...(options.campusId ? { campusId: options.campusId } : {}) },
     orderBy: [{ campusId: "asc" }, { displayOrder: "asc" }, { createdAt: "asc" }],
     include: { campus: { select: { name: true } } },
   });
@@ -46,6 +47,7 @@ export async function listPublicCourses(options: {
 export type AdminCourseRow = PublicCourse & {
   displayOrder: number;
   applicationCount: number;
+  publicationStatus: "DRAFT" | "PUBLISHED";
 };
 
 /** AD-007 시간표 관리 목록. 신청현황 건수를 함께 보여 준다. (EV-ADM-05) */
@@ -89,8 +91,16 @@ export async function listAdminCourses(
       intakeOpen: course.intakeStatus === "OPEN",
       displayOrder: course.displayOrder,
       applicationCount: course._count.applications,
+      publicationStatus: course.publicationStatus,
     })),
   };
+}
+
+export async function createCourseDraft(input: CourseDraftInput): Promise<Course> {
+  const campusId = input.campusId ?? (await db.campus.findFirst({ orderBy: { name: "asc" }, select: { id: true } }))?.id;
+  if (!campusId) throw validationFailed({ campusId: ["임시저장하려면 지점을 하나 만들어야 합니다."] });
+  await assertCampusExists(campusId);
+  return db.course.create({ data: { ...input, campusId, publicationStatus: "DRAFT", intakeStatus: input.intakeOpen ? "OPEN" : "CLOSED" } });
 }
 
 async function assertCampusExists(campusId: string): Promise<void> {
@@ -115,6 +125,7 @@ export async function createCourse(input: CourseUpsertInput): Promise<Course> {
       startDate: input.startDate,
       displayOrder: input.displayOrder,
       intakeStatus: input.intakeOpen ? "OPEN" : "CLOSED",
+      publicationStatus: "PUBLISHED",
     },
   });
 }
@@ -143,6 +154,15 @@ export async function updateCourse(
       intakeStatus: input.intakeOpen ? "OPEN" : "CLOSED",
     },
   });
+}
+
+export async function updateCourseDraft(courseId: string, input: CourseDraftInput): Promise<Course> {
+  const existing = await db.course.findUnique({ where: { id: courseId }, select: { id: true } });
+  if (!existing) throw notFound();
+  const campusId = input.campusId ?? (await db.course.findUnique({ where: { id: courseId }, select: { campusId: true } }))?.campusId;
+  if (!campusId) throw notFound();
+  await assertCampusExists(campusId);
+  return db.course.update({ where: { id: courseId }, data: { ...input, campusId, publicationStatus: "DRAFT", intakeStatus: input.intakeOpen ? "OPEN" : "CLOSED" } });
 }
 
 /** 신청 기록이 있는 강좌는 지우지 않는다. 기록을 함께 잃지 않기 위한 제한이다. */
