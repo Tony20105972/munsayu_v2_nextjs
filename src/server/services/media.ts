@@ -395,7 +395,7 @@ export async function listMediaOptions(limit = 300): Promise<MediaOption[]> {
   const rows = await db.mediaAsset.findMany({
     // 숨긴 사진은 고르기 상자에 넣지 않는다. (AD-015)
     where: { hiddenAt: null },
-    orderBy: [{ source: "asc" }, { createdAt: "desc" }],
+    orderBy: [{ createdAt: "desc" }],
     take: limit,
     select: {
       id: true,

@@ -204,12 +204,13 @@ export default async function AdminEventsPage({ searchParams }: EventsPageProps)
                         <details className="mt-2">
                           <summary className="cursor-pointer font-bold text-brand">복사해서 새 설명회 만들기</summary>
                           <div className="mt-3 w-72 rounded-md border border-line bg-canvas p-3 sm:w-[32rem]">
-                            <p className="mb-3 text-muted">날짜와 상태를 확인해 주세요. 예약 내역은 복사되지 않습니다.</p>
+                            <p className="mb-3 text-muted">새 관리 코드와 날짜를 입력하고 상태를 확인해 주세요. 예약 내역은 복사되지 않습니다.</p>
                             <EventCreateForm
                               campusOptions={campusOptions}
                               statusOptions={statusSelectOptions}
                               defaults={{
                                 ...createDefaults,
+                                managementCode: "",
                                 campusId: event.campusId,
                                 title: event.title,
                                 venue: event.venue,
