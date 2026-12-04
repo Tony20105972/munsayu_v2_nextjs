@@ -5,7 +5,7 @@ import { AdminPageHeading, AdminPanel } from "@/components/admin/ui";
 import { formatDateTime, toDateTimeLocalValue } from "@/lib/view-models";
 import { getEventReservationTotals } from "@/server/services/applications-admin";
 import { listCampuses } from "@/server/services/courses";
-import { listEventStatusOptions, listPublicEvents } from "@/server/services/events";
+import { listAdminEvents, listEventStatusOptions } from "@/server/services/events";
 
 /**
  * AD-003 설명회 수정 / AD-005 설명회별 집계.
@@ -20,7 +20,7 @@ type EventDetailPageProps = {
 export default async function AdminEventDetailPage({ params }: EventDetailPageProps) {
   const { id } = await params;
   const [events, campuses, statusOptions] = await Promise.all([
-    listPublicEvents({}),
+    listAdminEvents({}),
     listCampuses(),
     listEventStatusOptions(),
   ]);
@@ -39,7 +39,7 @@ export default async function AdminEventDetailPage({ params }: EventDetailPagePr
       <AdminPageHeading
         featureId="AD-003 · AD-005"
         title={event.title}
-        description={`관리 코드 ${event.managementCode} · 상태 ${event.statusLabel}`}
+        description={`${event.publicationStatus === "DRAFT" ? "임시저장 · " : ""}관리 코드 ${event.managementCode || "-"} · 상태 ${event.statusLabel || "-"}`}
       >
         <Link
           href="/admin/events"
@@ -71,7 +71,7 @@ export default async function AdminEventDetailPage({ params }: EventDetailPagePr
           <div className="rounded-md border border-line px-3 py-2">
             <dt className="text-xs text-muted">개최 일시</dt>
             <dd className="mt-1 text-sm font-bold text-ink">
-              {formatDateTime(event.startsAt)}
+              {event.startsAt ? formatDateTime(event.startsAt) : "-"}
             </dd>
           </div>
         </dl>
@@ -93,7 +93,7 @@ export default async function AdminEventDetailPage({ params }: EventDetailPagePr
             campusId: event.campusId,
             managementCode: event.managementCode,
             title: event.title,
-            startsAt: toDateTimeLocalValue(event.startsAt),
+            startsAt: event.startsAt ? toDateTimeLocalValue(event.startsAt) : "",
             venue: event.venue,
             speaker: event.speaker,
             statusOptionId,

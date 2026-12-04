@@ -38,6 +38,18 @@ export const eventUpsertSchema = z.object({
 });
 export type EventUpsertInput = z.infer<typeof eventUpsertSchema>;
 
+/** 임시저장은 공개 전 작성본이므로 공개 필수값을 요구하지 않는다. */
+export const eventDraftSchema = z.object({
+  campusId: cuidLikeIdSchema.nullable().default(null),
+  managementCode: z.string().trim().max(30).default(""),
+  title: z.string().trim().max(120).default(""),
+  startsAt: z.coerce.date().nullable().default(null),
+  venue: z.string().trim().max(120).nullable().default(null),
+  speaker: z.string().trim().max(60).nullable().default(null),
+  statusOptionId: cuidLikeIdSchema.nullable().default(null),
+});
+export type EventDraftInput = z.infer<typeof eventDraftSchema>;
+
 export const eventStatusChangeSchema = z.object({
   eventId: cuidLikeIdSchema,
   statusOptionId: cuidLikeIdSchema,
@@ -56,6 +68,18 @@ export const courseUpsertSchema = z.object({
   intakeOpen: z.coerce.boolean().default(true),
 });
 export type CourseUpsertInput = z.infer<typeof courseUpsertSchema>;
+
+export const courseDraftSchema = z.object({
+  campusId: cuidLikeIdSchema.nullable().default(null),
+  title: z.string().trim().max(120).default(""),
+  sectionTitle: z.string().trim().max(120).nullable().default(null),
+  gradeTitle: z.string().trim().max(60).nullable().default(null),
+  scheduleText: z.string().trim().max(120).nullable().default(null),
+  startDate: z.coerce.date().nullable().default(null),
+  displayOrder: z.coerce.number().int().min(0).max(9999).default(0),
+  intakeOpen: z.coerce.boolean().default(true),
+});
+export type CourseDraftInput = z.infer<typeof courseDraftSchema>;
 
 export const courseIntakeChangeSchema = z.object({
   courseId: cuidLikeIdSchema,

@@ -1,6 +1,7 @@
 import "server-only";
 import type { Event, EventStatusOption } from "@prisma/client";
 import type {
+  EventDraftInput,
   EventStatusChangeInput,
   EventStatusOptionInput,
   EventUpsertInput,
@@ -21,12 +22,14 @@ export type PublicEvent = {
   isClosed: boolean;
 };
 
+export type AdminEvent = PublicEvent & { publicationStatus: "DRAFT" | "PUBLISHED" };
+
 /** PG-010 공개 설명회 목록. 상태 문구는 관리자가 고른 값을 그대로 보여 준다. (ASM-001) */
 export async function listPublicEvents(options: {
   campusId?: string;
 }): Promise<PublicEvent[]> {
   const events = await db.event.findMany({
-    where: options.campusId ? { campusId: options.campusId } : {},
+    where: { publicationStatus: "PUBLISHED", ...(options.campusId ? { campusId: options.campusId } : {}) },
     orderBy: [{ startsAt: "asc" }],
     include: {
       campus: { select: { name: true } },
@@ -45,6 +48,21 @@ export async function listPublicEvents(options: {
     speaker: event.speaker,
     statusLabel: event.statusOption.label,
     isClosed: event.statusOption.isClosed,
+  }));
+}
+
+/** 관리자만 임시저장까지 함께 본다. 공개 목록에는 절대 사용하지 않는다. */
+export async function listAdminEvents(options: { campusId?: string }): Promise<AdminEvent[]> {
+  const events = await db.event.findMany({
+    where: options.campusId ? { campusId: options.campusId } : {},
+    orderBy: [{ startsAt: "asc" }, { createdAt: "asc" }],
+    include: { campus: { select: { name: true } }, statusOption: { select: { label: true, isClosed: true } } },
+  });
+  return events.map((event) => ({
+    id: event.id, campusId: event.campusId, campusName: event.campus?.name ?? null,
+    managementCode: event.managementCode, title: event.title, startsAt: event.startsAt.toISOString(),
+    venue: event.venue, speaker: event.speaker, statusLabel: event.statusOption.label, isClosed: event.statusOption.isClosed,
+    publicationStatus: event.publicationStatus,
   }));
 }
 
@@ -112,6 +130,14 @@ export async function createEvent(input: EventUpsertInput): Promise<Event> {
   });
 }
 
+export async function createEventDraft(input: EventDraftInput): Promise<Event> {
+  if (input.campusId) await assertCampusExistsIfGiven(input.campusId);
+  if (input.statusOptionId) await assertStatusOptionExists(input.statusOptionId);
+  const status = input.statusOptionId ?? (await db.eventStatusOption.findFirst({ orderBy: { sortOrder: "asc" }, select: { id: true } }))?.id;
+  if (!status) throw validationFailed({ statusOptionId: ["임시저장하려면 설명회 상태를 하나 만들어야 합니다."] });
+  return db.event.create({ data: { campusId: input.campusId, managementCode: input.managementCode || `DRAFT-${crypto.randomUUID()}`, title: input.title, startsAt: input.startsAt ?? new Date(0), venue: input.venue, speaker: input.speaker, statusOptionId: status, publicationStatus: "DRAFT" } });
+}
+
 export async function updateEvent(
   eventId: string,
   input: EventUpsertInput,
@@ -140,8 +166,18 @@ export async function updateEvent(
       venue: input.venue,
       speaker: input.speaker,
       statusOptionId: input.statusOptionId,
+      publicationStatus: "PUBLISHED",
     },
   });
+}
+
+export async function updateEventDraft(eventId: string, input: EventDraftInput): Promise<Event> {
+  const existing = await db.event.findUnique({ where: { id: eventId }, select: { id: true } });
+  if (!existing) throw notFound();
+  if (input.campusId) await assertCampusExistsIfGiven(input.campusId);
+  if (input.statusOptionId) await assertStatusOptionExists(input.statusOptionId);
+  const status = input.statusOptionId ?? (await db.event.findUnique({ where: { id: eventId }, select: { statusOptionId: true } }))?.statusOptionId;
+  return db.event.update({ where: { id: eventId }, data: { campusId: input.campusId, managementCode: input.managementCode || `DRAFT-${eventId}`, title: input.title, startsAt: input.startsAt ?? new Date(0), venue: input.venue, speaker: input.speaker, statusOptionId: status!, publicationStatus: "DRAFT" } });
 }
 
 /** 예약 기록이 있는 설명회는 지우지 않는다. */

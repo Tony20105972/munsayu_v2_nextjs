@@ -17,7 +17,7 @@ import {
 import { formatDateTime } from "@/lib/view-models";
 import { getEventReservationTotals } from "@/server/services/applications-admin";
 import { listCampuses } from "@/server/services/courses";
-import { listEventStatusOptions, listPublicEvents } from "@/server/services/events";
+import { listAdminEvents, listEventStatusOptions } from "@/server/services/events";
 
 /**
  * AD-003 설명회 목록·추가 / AD-004 상태 변경 / AD-005 예약 집계.
@@ -43,7 +43,7 @@ export default async function AdminEventsPage({ searchParams }: EventsPageProps)
   const [campuses, statusOptions, events] = await Promise.all([
     listCampuses(),
     listEventStatusOptions(),
-    listPublicEvents(campusId ? { campusId } : {}),
+    listAdminEvents(campusId ? { campusId } : {}),
   ]);
 
   const totals = await Promise.all(
@@ -176,9 +176,14 @@ export default async function AdminEventsPage({ searchParams }: EventsPageProps)
                           statusOptions={statusSelectOptions}
                         />
                       </td>
-                      <td className={ADMIN_TD_CLASS}>{event.title}</td>
                       <td className={ADMIN_TD_CLASS}>
-                        {formatDateTime(event.startsAt)}
+                        {event.title || "(제목 없음)"}
+                        {event.publicationStatus === "DRAFT" ? (
+                          <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-xs font-bold text-amber-900">임시저장</span>
+                        ) : null}
+                      </td>
+                      <td className={ADMIN_TD_CLASS}>
+                        {event.startsAt ? formatDateTime(event.startsAt) : "-"}
                       </td>
                       <td className={ADMIN_TD_CLASS}>
                         <Link

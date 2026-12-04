@@ -23,6 +23,7 @@ export type AdminFormRenderProps = {
 export function AdminActionForm({
   action,
   submitLabel,
+  secondarySubmitLabel,
   successMessage = "저장했습니다.",
   resetOnSuccess = false,
   className,
@@ -30,6 +31,8 @@ export function AdminActionForm({
 }: {
   action: FormAction;
   submitLabel: string;
+  /** 두 저장 경로가 있을 때 보조 제출 버튼을 표시한다. */
+  secondarySubmitLabel?: string;
   successMessage?: string;
   /** 추가 폼처럼 같은 폼을 계속 쓰는 경우 성공 후 입력을 비운다. */
   resetOnSuccess?: boolean;
@@ -77,11 +80,24 @@ export function AdminActionForm({
       <div className="mt-3 flex flex-wrap items-center gap-3">
         <button
           type="submit"
+          name="publicationStatus"
+          value="PUBLISHED"
           disabled={pending}
           className="rounded-md bg-brand px-4 py-2 text-sm font-bold text-white hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-60"
         >
           {pending ? "처리 중…" : submitLabel}
         </button>
+        {secondarySubmitLabel ? (
+          <button
+            type="submit"
+            name="publicationStatus"
+            value="DRAFT"
+            disabled={pending}
+            className="rounded-md border border-line bg-canvas px-4 py-2 text-sm font-bold text-ink hover:bg-line/40 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {pending ? "처리 중…" : secondarySubmitLabel}
+          </button>
+        ) : null}
         {message ? (
           <p
             role={message.tone === "error" ? "alert" : "status"}

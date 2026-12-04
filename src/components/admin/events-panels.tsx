@@ -121,8 +121,9 @@ export function EventCreateForm({
   return (
     <AdminActionForm
       action={createEventAction}
-      submitLabel="설명회 추가"
-      successMessage="설명회를 추가했습니다."
+      submitLabel="공개"
+      secondarySubmitLabel="임시저장"
+      successMessage="설명회를 저장했습니다."
       resetOnSuccess
     >
       {({ fieldErrors }) => (
@@ -149,7 +150,8 @@ export function EventEditForm({
   return (
     <AdminActionForm
       action={updateEventAction}
-      submitLabel="설명회 저장"
+      submitLabel="공개"
+      secondarySubmitLabel="임시저장"
       successMessage="설명회를 저장했습니다."
     >
       {({ fieldErrors }) => (

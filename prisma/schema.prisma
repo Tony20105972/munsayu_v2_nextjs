@@ -171,6 +171,8 @@ model Course {
   campusId String
   campus   Campus @relation(fields: [campusId], references: [id])
 
+  publicationStatus NoticePublicationStatus @default(PUBLISHED)
+
   title        String
   sectionTitle String?
   gradeTitle   String?
@@ -253,6 +255,8 @@ model Event {
 
   /// 자동 생성하되 관리자가 고칠 수 있다. (ASM-005)
   managementCode String @unique
+
+  publicationStatus NoticePublicationStatus @default(PUBLISHED)
 
   title    String
   startsAt DateTime
