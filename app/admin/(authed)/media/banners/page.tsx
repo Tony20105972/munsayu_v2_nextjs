@@ -2,11 +2,13 @@ import Image from "next/image";
 import {
   HomeBannerDeleteButton,
   HomeBannerForm,
+  MediaUploadForm,
 } from "@/components/admin/media-panels";
 import { MediaTabs } from "@/components/admin/media-tabs";
 import { AdminPageHeading, AdminPanel } from "@/components/admin/ui";
 import { listMediaOptions } from "@/server/services/media";
 import { listAdminHomeBanners } from "@/server/services/site-images";
+import { getSiteSettings } from "@/server/services/settings";
 
 /**
  * AD-015 메인 배너 관리.
@@ -17,9 +19,10 @@ import { listAdminHomeBanners } from "@/server/services/site-images";
 export const instant = false;
 
 export default async function AdminHomeBannersPage() {
-  const [banners, choices] = await Promise.all([
+  const [banners, choices, settings] = await Promise.all([
     listAdminHomeBanners(),
     listMediaOptions(),
+    getSiteSettings(),
   ]);
 
   return (
@@ -31,6 +34,10 @@ export default async function AdminHomeBannersPage() {
       />
 
       <MediaTabs />
+
+      <AdminPanel title="새 사진 올리기" headingId="banner-upload" description="사진을 올린 뒤 아래 배너에서 선택하세요. 사진은 자동으로 크기가 조정됩니다.">
+        <MediaUploadForm maxBytes={settings.mediaMaxUploadBytes} />
+      </AdminPanel>
 
       <AdminPanel
         title={`등록된 배너 (${banners.length}장)`}
@@ -98,7 +105,7 @@ export default async function AdminHomeBannersPage() {
 
       <AdminPanel title="배너 추가" headingId="banner-create">
         <p className="mb-3 text-xs text-muted">
-          배경 사진은 「이미지 보관함」에서 먼저 올린 뒤 고릅니다.
+          배경 사진은 위에서 올린 뒤 고릅니다.
         </p>
         <HomeBannerForm choices={choices} />
       </AdminPanel>
