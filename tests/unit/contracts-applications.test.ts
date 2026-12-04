@@ -98,6 +98,7 @@ describe("FM-002 설명회 예약 계약", () => {
   const valid = {
     eventId: "event-1",
     name: "홍길동",
+    studentName: "홍길동",
     phone: "010-0000-0000",
     grade: "초4",
     attendeeCount: 2,

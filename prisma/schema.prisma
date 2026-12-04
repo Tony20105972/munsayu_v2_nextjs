@@ -279,6 +279,9 @@ model EventReservation {
   /// PII
   name String
 
+  /// PII. 2026-12 예약 확인 때 학생 본인 확인에 쓴다. 이전 기록은 null로 보존한다.
+  studentName String?
+
   /// PII
   phone String
 
@@ -305,6 +308,7 @@ model EventReservation {
   updatedAt DateTime @updatedAt
 
   @@index([phone, createdAt])
+  @@index([studentName, phone])
   @@index([eventId, status])
   @@index([purgeEligibleAt, purgedAt])
   @@index([createdAt])

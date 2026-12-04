@@ -47,6 +47,7 @@ export async function createEventReservation(
         data: {
           eventId: input.eventId,
           name: input.name,
+      studentName: input.studentName,
           phone: input.phone,
           grade: input.grade,
           attendeeCount: input.attendeeCount,

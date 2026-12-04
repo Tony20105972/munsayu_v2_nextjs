@@ -38,7 +38,12 @@ export async function lookupReservations(
       },
     }),
     db.eventReservation.findMany({
-      where: { name: input.name, phone: input.phone, purgedAt: null },
+      where: {
+        phone: input.phone,
+        purgedAt: null,
+        // 이전 기록은 학생 이름 칸이 없으므로 기존 연락처 확인 방식을 유지한다.
+        OR: [{ studentName: input.name }, { studentName: null }],
+      },
       orderBy: { createdAt: "desc" },
       include: {
         event: {
@@ -110,8 +115,8 @@ export async function cancelReservation(
     const result = await db.eventReservation.updateMany({
       where: {
         id: input.reservationId,
-        name: input.name,
         phone: input.phone,
+        OR: [{ studentName: input.name }, { studentName: null }],
         purgedAt: null,
       },
       data: { status: "CANCELLED", cancelledAt },

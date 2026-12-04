@@ -95,8 +95,15 @@ export default async function AdminMembersPage({ searchParams }: MembersPageProp
       <AdminPanel
         title="회원 검색"
         headingId="member-search"
-        description="아이디 또는 이름의 일부로 찾습니다. 검색어는 기록에 남기지 않습니다."
+        description="이름·아이디·연락처 일부 또는 상태 이름으로 찾습니다. 검색어는 기록에 남기지 않습니다."
       >
+        <nav aria-label="회원 상태 빠른 보기" className="mb-4 flex flex-wrap gap-2">
+          {([undefined, "ACTIVE", "BLOCKED", "WITHDRAWN"] as const).map((status) => {
+            const label = status ? STATUS_LABEL[status] : "전체";
+            const href = status ? `/admin/members?status=${status}` : "/admin/members";
+            return <Link key={status ?? "all"} href={href} aria-current={filter.status === status ? "page" : undefined} className={filter.status === status ? "rounded-md bg-brand px-3 py-2 text-sm font-bold text-white" : "rounded-md border border-line bg-canvas px-3 py-2 text-sm font-bold text-ink hover:bg-line/40"}>{label} {status ? counts[status] : Object.values(counts).reduce((sum, count) => sum + count, 0)}</Link>;
+          })}
+        </nav>
         <form method="get" action="/admin/members" className="flex flex-wrap gap-3">
           <div>
             <label

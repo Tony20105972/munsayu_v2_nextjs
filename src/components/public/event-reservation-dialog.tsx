@@ -69,6 +69,7 @@ export function EventReservationDialog({
     const parsed = eventReservationSchema.safeParse({
       eventId: event.id,
       name: String(formData.get("name") ?? ""),
+      studentName: String(formData.get("studentName") ?? ""),
       phone: String(formData.get("phone") ?? ""),
       grade: String(formData.get("grade") ?? ""),
       attendeeCount,
@@ -149,6 +150,16 @@ export function EventReservationDialog({
               autoComplete="off"
               required
               errors={fieldErrors.name}
+            />
+            <TextField
+              controlId={`${formId}-studentName`}
+              errorId={errorElementId(formId, "studentName")}
+              name="studentName"
+              label="학생 이름"
+              placeholder="학생 이름을 입력하세요"
+              autoComplete="off"
+              required
+              errors={fieldErrors.studentName}
             />
             <TextField
               controlId={`${formId}-phone`}

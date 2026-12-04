@@ -53,7 +53,7 @@ export const COURSE_PRIVACY_CONSENT = {
 export const EVENT_PRIVACY_CONSENT = {
   heading: COURSE_PRIVACY_CONSENT.heading,
   purpose: "설명회 좌석 배정 관리 및 예약 확정 안내",
-  collectedItems: "이름, 휴대폰 번호, 학생 학년, 참석 인원",
+  collectedItems: "학부모 이름, 학생 이름, 휴대폰 번호, 학생 학년, 참석 인원",
   retention: "해당 설명회 종료 및 안내 완료 시점 즉시 파기",
   checkboxLabel: COURSE_PRIVACY_CONSENT.checkboxLabel,
   submitLabel: "설명회 예약 신청서 제출하기",
@@ -81,6 +81,7 @@ export type CourseApplicationInput = z.infer<typeof courseApplicationSchema>;
 export const eventReservationSchema = z.object({
   eventId: cuidLikeIdSchema,
   name: personNameSchema,
+  studentName: personNameSchema,
   phone: phoneSchema,
   grade: elementaryGradeSchema,
   attendeeCount: z.coerce
