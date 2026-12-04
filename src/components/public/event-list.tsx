@@ -70,7 +70,7 @@ function EventCard({
   const [detailOpen, setDetailOpen] = useState(false);
 
   return (
-    <article className="rounded-xl border border-line bg-surface px-5 py-5">
+    <article className="u-card rounded-xl border border-line bg-surface px-5 py-5">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div className="lg:flex-1">
           <p
@@ -94,7 +94,7 @@ function EventCard({
             aria-expanded={detailOpen}
             aria-controls={detailId}
             onClick={() => setDetailOpen((open) => !open)}
-            className="rounded-md border border-line bg-canvas px-4 py-2 text-sm font-bold text-ink hover:bg-line/50"
+            className="u-btn u-tap-target rounded-md border border-line bg-canvas px-4 py-2 text-sm font-bold text-ink hover:bg-line/50 focus-visible:bg-line/50"
           >
             {detailOpen ? "상세닫기" : "상세보기"}
           </button>
@@ -102,7 +102,7 @@ function EventCard({
             <button
               type="button"
               disabled
-              className="cursor-not-allowed rounded-md bg-line px-4 py-2 text-sm font-bold text-muted"
+              className="u-tap-target cursor-not-allowed rounded-md bg-line px-4 py-2 text-sm font-bold text-muted"
             >
               접수마감
             </button>
@@ -110,7 +110,7 @@ function EventCard({
             <button
               type="button"
               onClick={onReserve}
-              className="rounded-md bg-brand px-4 py-2 text-sm font-bold text-white hover:bg-brand-dark"
+              className="u-btn u-tap-target rounded-md bg-brand px-4 py-2 text-sm font-bold text-white hover:bg-brand-dark focus-visible:bg-brand-dark"
             >
               설명회 신청
             </button>

@@ -55,10 +55,10 @@ export function SiteHeader() {
         <div className="mx-auto flex max-w-6xl flex-col gap-1 px-4 py-2 text-xs sm:flex-row sm:items-center sm:justify-between">
           <p>{CONSULT_CENTER_LINE}</p>
           <div className="flex gap-4">
-            <Link href="/login" className="hover:underline">
+            <Link href="/login" className="u-link">
               로그인
             </Link>
-            <Link href="/register" className="hover:underline">
+            <Link href="/register" className="u-link">
               회원가입
             </Link>
           </div>
@@ -87,7 +87,7 @@ export function SiteHeader() {
 
           <button
             type="button"
-            className="rounded-md border border-line px-3 py-2 text-sm font-bold text-ink lg:hidden"
+            className="u-btn u-tap-target rounded-md border border-line px-3 py-2 text-sm font-bold text-ink hover:bg-canvas focus-visible:bg-canvas lg:hidden"
             aria-expanded={mobileOpen}
             aria-controls={mobileMenuId}
             onClick={() => {
@@ -99,47 +99,56 @@ export function SiteHeader() {
           </button>
 
           <ul className="hidden items-center gap-1 lg:flex">
-            {MAIN_NAV.map((menu) => (
-              <li key={menu.label} className="relative">
-                <button
-                  type="button"
-                  className="rounded-md px-4 py-2 text-sm font-bold text-ink hover:text-brand"
-                  aria-expanded={openMenu === menu.label}
-                  onClick={() =>
-                    setOpenMenu((current) =>
-                      current === menu.label ? null : menu.label,
-                    )
-                  }
-                >
-                  {menu.label}
-                  <span aria-hidden="true"> ▾</span>
-                </button>
-                {/*
-                  펼치지 않았을 때도 **링크를 HTML 에 남긴다.** 예전에는 닫혀 있으면
-                  `null` 을 돌려줘서 하위 메뉴 주소가 문서에 아예 없었다. 그래서
-                  `/sub/Facility`·`/sub/abouttch2`·`/sub/Check`·`/notice` 네 화면은
-                  어느 페이지에서도 연결되지 않아 검색엔진이 찾아갈 수 없었다.
-                  레거시는 네 주소를 모두 HTML 에 두고 있었다. (EV-0015)
-                  `hidden` 으로 감추므로 보이는 모습은 그대로다.
-                */}
-                <ul
-                  hidden={openMenu !== menu.label}
-                  className="absolute left-0 top-full z-50 min-w-48 rounded-md border border-line bg-surface py-2 shadow-lg"
-                >
-                  {menu.items.map((item) => (
-                    <li key={`${menu.label}-${item.label}`}>
-                      <Link
-                        href={item.href}
-                        className="block px-4 py-2 text-sm text-ink hover:bg-canvas hover:text-brand"
-                        onClick={closeAll}
-                      >
-                        {item.label}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </li>
-            ))}
+            {MAIN_NAV.map((menu) => {
+              const isOpen = openMenu === menu.label;
+
+              return (
+                <li key={menu.label} className="relative">
+                  <button
+                    type="button"
+                    className="u-link u-btn u-tap-target rounded-md px-4 py-2 text-sm font-bold text-ink hover:text-brand focus-visible:text-brand"
+                    aria-expanded={isOpen}
+                    onClick={() =>
+                      setOpenMenu((current) =>
+                        current === menu.label ? null : menu.label,
+                      )
+                    }
+                  >
+                    {menu.label}
+                    <span aria-hidden="true"> ▾</span>
+                  </button>
+                  {/*
+                    닫혀 있을 때도 **링크를 HTML 에 남긴다.** 예전에는 닫혀 있으면
+                    `null` 을 돌려줘서 하위 메뉴 주소가 문서에 아예 없었다. 그래서
+                    `/sub/Facility`·`/sub/abouttch2`·`/sub/Check`·`/notice` 네 화면은
+                    어느 페이지에서도 연결되지 않아 검색엔진이 찾아갈 수 없었다.
+                    레거시는 네 주소를 모두 HTML 에 두고 있었다. (EV-0015)
+                    `hidden` 대신 opacity 전환 + `inert` 로 감춰 드롭다운이 부드럽게
+                    열리면서도 닫혀 있을 때는 포커스·클릭이 들어가지 않게 한다.
+                  */}
+                  <ul
+                    inert={!isOpen}
+                    className={
+                      isOpen
+                        ? "absolute left-0 top-full z-50 min-w-48 translate-y-0 rounded-md border border-line bg-surface py-2 opacity-100 shadow-lg transition-[opacity,transform] duration-[var(--motion-base)] ease-[var(--motion-ease)]"
+                        : "pointer-events-none absolute left-0 top-full z-50 min-w-48 -translate-y-1 rounded-md border border-line bg-surface py-2 opacity-0 shadow-lg transition-[opacity,transform] duration-[var(--motion-base)] ease-[var(--motion-ease)]"
+                    }
+                  >
+                    {menu.items.map((item) => (
+                      <li key={`${menu.label}-${item.label}`}>
+                        <Link
+                          href={item.href}
+                          className="u-link block px-4 py-2 text-sm text-ink hover:bg-canvas hover:text-brand focus-visible:bg-canvas focus-visible:text-brand"
+                          onClick={closeAll}
+                        >
+                          {item.label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </li>
+              );
+            })}
           </ul>
         </div>
 
@@ -157,7 +166,7 @@ export function SiteHeader() {
                       <li key={`mobile-${menu.label}-${item.label}`}>
                         <Link
                           href={item.href}
-                          className="block py-1 text-sm text-muted hover:text-brand"
+                          className="u-link u-tap-target flex items-center py-1 text-sm text-muted hover:text-brand"
                           onClick={closeAll}
                         >
                           {item.label}

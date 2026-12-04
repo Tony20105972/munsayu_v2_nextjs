@@ -20,7 +20,7 @@ export function Disclosure({ buttonLabel, openLabel, children }: DisclosureProps
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((current) => !current)}
-        className="rounded-md border border-line bg-canvas px-4 py-2 text-sm font-bold text-ink hover:bg-line/50"
+        className="u-btn u-tap-target rounded-md border border-line bg-canvas px-4 py-2 text-sm font-bold text-ink hover:bg-line/50 focus-visible:bg-line/50"
       >
         {open ? (openLabel ?? "닫기") : buttonLabel}
       </button>

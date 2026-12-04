@@ -244,7 +244,7 @@ export function AboutIntro() {
             href={EXTERNAL_LINKS.kakaoChannel}
             target="_blank"
             rel="noreferrer noopener"
-            className="mt-5 inline-block rounded-md bg-accent px-6 py-3 text-sm font-bold text-ink hover:bg-accent-soft"
+            className="u-btn u-tap-target mt-5 inline-flex items-center justify-center rounded-md bg-accent px-6 py-3 text-sm font-bold text-ink hover:bg-accent-soft focus-visible:bg-accent-soft"
           >
             카카오톡 상담하기
           </a>

@@ -73,7 +73,7 @@ function CourseCard({
   const [detailOpen, setDetailOpen] = useState(false);
 
   return (
-    <article className="rounded-xl border border-line bg-surface px-5 py-5">
+    <article className="u-card rounded-xl border border-line bg-surface px-5 py-5">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div className="lg:flex lg:flex-1 lg:items-center lg:gap-6">
           <p className="text-sm font-bold text-brand lg:w-32">{course.sectionTitle}</p>
@@ -96,7 +96,7 @@ function CourseCard({
             aria-expanded={detailOpen}
             aria-controls={detailId}
             onClick={() => setDetailOpen((open) => !open)}
-            className="rounded-md border border-line bg-canvas px-4 py-2 text-sm font-bold text-ink hover:bg-line/50"
+            className="u-btn u-tap-target rounded-md border border-line bg-canvas px-4 py-2 text-sm font-bold text-ink hover:bg-line/50 focus-visible:bg-line/50"
           >
             {detailOpen ? "상세닫기" : "상세보기"}
           </button>
@@ -104,7 +104,7 @@ function CourseCard({
             <button
               type="button"
               onClick={onReserve}
-              className="rounded-md bg-brand px-4 py-2 text-sm font-bold text-white hover:bg-brand-dark"
+              className="u-btn u-tap-target rounded-md bg-brand px-4 py-2 text-sm font-bold text-white hover:bg-brand-dark focus-visible:bg-brand-dark"
             >
               수강예약
             </button>
@@ -112,7 +112,7 @@ function CourseCard({
             <button
               type="button"
               disabled
-              className="cursor-not-allowed rounded-md bg-line px-4 py-2 text-sm font-bold text-muted"
+              className="u-tap-target cursor-not-allowed rounded-md bg-line px-4 py-2 text-sm font-bold text-muted"
             >
               접수마감
             </button>

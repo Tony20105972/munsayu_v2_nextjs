@@ -113,7 +113,7 @@ export function CourseReservationDialog({
         <button
           type="button"
           onClick={onClose}
-          className="rounded-md border border-line px-3 py-1.5 text-sm font-bold text-muted hover:bg-canvas"
+          className="u-btn u-tap-target rounded-md border border-line px-3 py-1.5 text-sm font-bold text-muted hover:bg-canvas focus-visible:bg-canvas"
         >
           닫기
         </button>
@@ -138,7 +138,7 @@ export function CourseReservationDialog({
             <button
               type="button"
               onClick={onClose}
-              className="w-full rounded-md bg-brand px-5 py-3 text-sm font-bold text-white hover:bg-brand-dark"
+              className="u-btn u-tap-target w-full rounded-md bg-brand px-5 py-3 text-sm font-bold text-white hover:bg-brand-dark focus-visible:bg-brand-dark"
             >
               확인
             </button>
