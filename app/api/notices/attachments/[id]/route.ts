@@ -21,7 +21,7 @@ export async function GET(
       status: 200,
       headers: {
         "Content-Type": attachment.contentType,
-        "Content-Disposition": `attachment; filename*=UTF-8''${encodeURIComponent(attachment.filename)}`,
+        "Content-Disposition": `attachment; filename="notice-attachment"; filename*=UTF-8''${encodeURIComponent(attachment.filename)}`,
         "Cache-Control": "no-store",
       },
     });

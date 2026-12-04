@@ -17,7 +17,7 @@ export async function GET(request: Request): Promise<Response> {
       status: 200,
       headers: {
         "Content-Type": document.contentType,
-        "Content-Disposition": `attachment; filename*=UTF-8''${encodeURIComponent(document.filename)}`,
+        "Content-Disposition": `attachment; filename="instructor-document"; filename*=UTF-8''${encodeURIComponent(document.filename)}`,
         "Cache-Control": "no-store",
         "X-Robots-Tag": "noindex",
       },

@@ -11,7 +11,13 @@ export async function GET(request: Request): Promise<Response> {
     const result = await exportApplicationsXlsx(admin.id, filter);
     const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date());
     const prefix = filter.kind === "course" ? "강좌신청" : "설명회신청";
-    return new Response(result.bytes, { headers: { "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "Content-Disposition": `attachment; filename*=UTF-8''${encodeURIComponent(`${prefix}_${today}.xlsx`)}`, "Cache-Control": "no-store" } });
+    return new Response(result.bytes, {
+      headers: {
+        "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "Content-Disposition": `attachment; filename="applications-${today}.xlsx"; filename*=UTF-8''${encodeURIComponent(`${prefix}_${today}.xlsx`)}`,
+        "Cache-Control": "no-store",
+      },
+    });
   } catch (error) {
     return errorResponse(error);
   }
