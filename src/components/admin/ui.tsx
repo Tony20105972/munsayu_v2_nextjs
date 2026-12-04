@@ -8,7 +8,6 @@ import type { ReactNode } from "react";
  */
 
 export function AdminPageHeading({
-  featureId,
   title,
   description,
   children,
@@ -22,11 +21,10 @@ export function AdminPageHeading({
   return (
     <div className="flex flex-wrap items-start justify-between gap-4 border-b border-line pb-4">
       <div>
-        <p className="text-xs font-bold tracking-wider text-muted">{featureId}</p>
         <h1 className="mt-1 text-xl font-bold text-ink">{title}</h1>
         {description ? (
           <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted">
-            {description}
+            이 화면에서 할 수 있는 일: {description}
           </p>
         ) : null}
       </div>

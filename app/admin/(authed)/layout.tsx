@@ -37,7 +37,7 @@ export default async function AdminAuthedLayout({ children }: { children: ReactN
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-canvas">
+    <div className="admin-easy flex min-h-screen flex-col bg-canvas">
       <a
         href="#admin-content"
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-brand focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-white"
@@ -72,7 +72,6 @@ export default async function AdminAuthedLayout({ children }: { children: ReactN
           {admin.mustChangePassword ? (
             <>
               <div>
-                <p className="text-xs font-bold text-accent">AD-016</p>
                 <h1 className="mt-1 text-xl font-bold text-ink">비밀번호를 바꿔 주세요</h1>
                 <p className="mt-1 text-sm leading-relaxed text-muted">
                   임시 비밀번호로 들어왔습니다. 새 비밀번호를 정하면 관리자 화면을 쓸 수
@@ -89,8 +88,8 @@ export default async function AdminAuthedLayout({ children }: { children: ReactN
 
       <footer className="border-t border-line bg-surface">
         <p className="mx-auto max-w-7xl px-4 py-4 text-xs leading-relaxed text-muted">
-          신청자 개인정보 조회와 CSV 내보내기, 파기 실행은 모두 누가 언제 했는지 기록에
-          남습니다. 업무에 필요한 범위에서만 사용해 주세요. (AD-013)
+          신청자 정보 확인, 엑셀로 받기와 개인정보 삭제는 누가 언제 했는지 기록에
+          남습니다. 업무에 필요한 범위에서만 사용해 주세요.
         </p>
       </footer>
     </div>
