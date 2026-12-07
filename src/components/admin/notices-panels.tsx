@@ -12,6 +12,7 @@ import {
 import { AdminActionForm, AdminInlineForm } from "@/components/admin/forms";
 import {
   AdminCheckboxField,
+  AdminInlineSelect,
   AdminSelectField,
   AdminTextField,
 } from "@/components/admin/fields";
@@ -20,6 +21,7 @@ import {
   addNoticeAttachmentAction,
   deleteNoticesAction,
   removeNoticeAttachmentAction,
+  setNoticeStatusAction,
   upsertNoticeAction,
 } from "@/lib/actions/admin-intake";
 import type { AdminNoticeRow } from "@/lib/contracts";
@@ -34,6 +36,31 @@ import { formatDateTime } from "@/lib/view-models";
  */
 
 const STATUS_LABEL = { DRAFT: "임시 저장", PUBLISHED: "게시" } as const;
+const STATUS_OPTIONS = [
+  { value: "DRAFT", label: "임시 저장" },
+  { value: "PUBLISHED", label: "게시" },
+];
+
+/** 목록에서 바로 게시 상태를 바꾼다(관리자 업무 감사 과제 2). */
+function NoticeStatusForm({
+  noticeId,
+  status,
+}: {
+  noticeId: string;
+  status: AdminNoticeRow["status"];
+}) {
+  return (
+    <AdminInlineForm action={setNoticeStatusAction} submitLabel="변경">
+      <input type="hidden" name="noticeId" value={noticeId} />
+      <AdminInlineSelect
+        name="status"
+        label="게시 상태"
+        options={STATUS_OPTIONS}
+        defaultValue={status}
+      />
+    </AdminInlineForm>
+  );
+}
 
 export function NoticesTable({ rows }: { rows: readonly AdminNoticeRow[] }) {
   const [selected, setSelected] = useState<string[]>([]);
@@ -130,7 +157,12 @@ export function NoticesTable({ rows }: { rows: readonly AdminNoticeRow[] }) {
                   <td className={ADMIN_TD_CLASS}>{row.legacyWrId ?? "—"}</td>
                   <td className={ADMIN_TD_CLASS}>{row.title}</td>
                   <td className={ADMIN_TD_CLASS}>{row.isPinned ? "고정" : "—"}</td>
-                  <td className={ADMIN_TD_CLASS}>{STATUS_LABEL[row.status]}</td>
+                  <td className={ADMIN_TD_CLASS}>
+                    <div className="flex flex-col items-start gap-1.5">
+                      <span>{STATUS_LABEL[row.status]}</span>
+                      <NoticeStatusForm noticeId={row.id} status={row.status} />
+                    </div>
+                  </td>
                   <td className={ADMIN_TD_CLASS}>{formatDateTime(row.publishedAt)}</td>
                   <td className={ADMIN_TD_CLASS}>{row.attachmentCount}개</td>
                   <td className={ADMIN_TD_CLASS}>

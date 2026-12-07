@@ -4,6 +4,7 @@ import {
   type AdminNoticeRow,
   type NoticeAdminListInput,
   type NoticeDeleteInput,
+  type NoticeStatusChangeInput,
   type NoticeUpsertInput,
 } from "@/lib/contracts";
 import { createStorageKey, getStorageAdapter } from "@/server/adapters/storage";
@@ -121,6 +122,30 @@ export async function upsertNotice(
     : await db.notice.create({ data, select: { id: true } });
 
   return { id: row.id };
+}
+
+/**
+ * 목록에서 바로 게시 상태를 바꾼다(관리자 업무 감사 과제 2). `upsertNotice` 와 같은
+ * 규칙을 쓴다 — `PUBLISHED`로 바꾸는데 게시 시각이 없으면 지금 시각을 넣는다.
+ * `DRAFT`로 바꿀 때는 이미 있던 게시 시각을 건드리지 않는다(다시 게시하면 그대로 쓴다).
+ */
+export async function setNoticeStatus(
+  input: NoticeStatusChangeInput,
+  now: Date = new Date(),
+): Promise<void> {
+  const existing = await db.notice.findUnique({
+    where: { id: input.noticeId },
+    select: { id: true, publishedAt: true },
+  });
+  if (!existing) throw notFound();
+
+  const publishedAt =
+    input.status === "PUBLISHED" ? (existing.publishedAt ?? now) : existing.publishedAt;
+
+  await db.notice.update({
+    where: { id: input.noticeId },
+    data: { status: input.status, publishedAt },
+  });
 }
 
 /** 글을 지우면 딸린 첨부 행(onDelete: Cascade)과 저장된 파일도 함께 지운다. */
