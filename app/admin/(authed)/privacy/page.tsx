@@ -30,15 +30,16 @@ export default async function AdminPrivacyPage() {
           필터 이름만 남고 이름·연락처·검색어는 남지 않습니다.
         </AuditNotice>
         <ul className="mt-3 grid gap-1 text-sm text-ink sm:grid-cols-2">
-          <li>· 개인정보 원문 보기 (PII_VIEW)</li>
-          <li>· CSV 내려받기 (CSV_EXPORT)</li>
-          <li>· 파기 대상 시각 설정 (PURGE_SCHEDULE_SET)</li>
-          <li>· 파기 실행 (PII_PURGE)</li>
-          <li>· 보존 설정 변경 (RETENTION_SETTING_CHANGE)</li>
+          <li>· 개인정보 원문 보기</li>
+          <li>· 엑셀로 받기</li>
+          <li>· 파기 대상 시각 설정</li>
+          <li>· 파기 실행</li>
+          <li>· 보존 설정 변경</li>
           <li>· 회원 상태 변경, 관리자 계정 추가·삭제</li>
         </ul>
+        {/* AUDIT_ACTIONS 가지 수는 코드·문서 참고용이라 화면에는 보이지 않게 둔다. */}
         <p className="mt-2 text-xs text-muted">
-          기록 종류는 공유 계약의 `AUDIT_ACTIONS` {AUDIT_ACTIONS.length}가지입니다.
+          기록 종류는 모두 {AUDIT_ACTIONS.length}가지입니다.
         </p>
       </AdminPanel>
 
