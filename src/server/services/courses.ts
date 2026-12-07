@@ -100,7 +100,8 @@ export async function createCourseDraft(input: CourseDraftInput): Promise<Course
   const campusId = input.campusId ?? (await db.campus.findFirst({ orderBy: { name: "asc" }, select: { id: true } }))?.id;
   if (!campusId) throw validationFailed({ campusId: ["임시저장하려면 지점을 하나 만들어야 합니다."] });
   await assertCampusExists(campusId);
-  return db.course.create({ data: { ...input, campusId, publicationStatus: "DRAFT", intakeStatus: input.intakeOpen ? "OPEN" : "CLOSED" } });
+  const { intakeOpen, ...draft } = input;
+  return db.course.create({ data: { ...draft, campusId, publicationStatus: "DRAFT", intakeStatus: intakeOpen ? "OPEN" : "CLOSED" } });
 }
 
 async function assertCampusExists(campusId: string): Promise<void> {
@@ -152,6 +153,7 @@ export async function updateCourse(
       startDate: input.startDate,
       displayOrder: input.displayOrder,
       intakeStatus: input.intakeOpen ? "OPEN" : "CLOSED",
+      publicationStatus: "PUBLISHED",
     },
   });
 }
@@ -162,7 +164,8 @@ export async function updateCourseDraft(courseId: string, input: CourseDraftInpu
   const campusId = input.campusId ?? (await db.course.findUnique({ where: { id: courseId }, select: { campusId: true } }))?.campusId;
   if (!campusId) throw notFound();
   await assertCampusExists(campusId);
-  return db.course.update({ where: { id: courseId }, data: { ...input, campusId, publicationStatus: "DRAFT", intakeStatus: input.intakeOpen ? "OPEN" : "CLOSED" } });
+  const { intakeOpen, ...draft } = input;
+  return db.course.update({ where: { id: courseId }, data: { ...draft, campusId, publicationStatus: "DRAFT", intakeStatus: intakeOpen ? "OPEN" : "CLOSED" } });
 }
 
 /** 신청 기록이 있는 강좌는 지우지 않는다. 기록을 함께 잃지 않기 위한 제한이다. */

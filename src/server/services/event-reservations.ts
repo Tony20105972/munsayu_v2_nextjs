@@ -1,7 +1,7 @@
 import "server-only";
 import type { ApplicationCreatedResult, EventReservationInput } from "@/lib/contracts";
 import { db, isUniqueViolation } from "@/server/db";
-import { intakeClosed, validationFailed } from "@/server/errors";
+import { intakeClosed, notFound } from "@/server/errors";
 import { notifyQuietly } from "@/server/adapters/notify";
 import {
   getRetentionSetting,
@@ -24,6 +24,18 @@ export async function createEventReservation(
 
   const insertOnce = (): Promise<InsertOutcome> =>
     db.$transaction(async (tx) => {
+      const event = await tx.event.findUnique({
+        where: { id: input.eventId },
+        select: {
+          id: true,
+          publicationStatus: true,
+          statusOption: { select: { isClosed: true } },
+        },
+      });
+      if (!event || event.publicationStatus !== "PUBLISHED") {
+        throw notFound();
+      }
+
       const existing = await tx.eventReservation.findUnique({
         where: { idempotencyKey: input.idempotencyKey },
         select: { id: true, createdAt: true },
@@ -32,13 +44,6 @@ export async function createEventReservation(
         return { id: existing.id, createdAt: existing.createdAt, replayed: true };
       }
 
-      const event = await tx.event.findUnique({
-        where: { id: input.eventId },
-        select: { id: true, statusOption: { select: { isClosed: true } } },
-      });
-      if (!event) {
-        throw validationFailed({ eventId: ["설명회를 찾을 수 없습니다."] });
-      }
       if (event.statusOption.isClosed) {
         throw intakeClosed();
       }

@@ -5,6 +5,10 @@
 
 ## 1. 프로젝트와 현재 상태
 
+- 2026-12-07 P8 동일화 PR-A: `/sub/abouttch1`은 대치팀 저장 순서, 임시저장 강좌·설명회는 공개·신청/예약에서 숨김.
+- 관리자 저장 버튼은 누른 제출값을 보존하며, 임시저장 뒤 공개 저장은 `PUBLISHED`로 전환한다.
+- `VERCEL_ENV=production|preview`에서는 가짜 시드를 차단한다. `verify:all`의 기존 AD-013 CSV 기대 2건은 현재 XLSX 구현과 불일치한다.
+
 - 원본 `https://munsayu.com` (PHP) → 목표 Next.js 16 App Router + TS strict + Prisma/PostgreSQL. PHP 소스·DB 접근 불가, **블랙박스 마이그레이션**(관찰된 HTML·JS·HTTP·흐름 근거로 재구현).
 - 현재 Phase **7 — Cutover 준비 / `GATE_CHECK`**(Gate **5/5 통과**, 방법 대체 2건은 사용자 인정 — ADR-009). 보고서 `docs/reports/phase-7-report.md`. **실제 전환은 하지 않았다.** 남은 것은 사람이 눌러 보는 점검과 결정 D7·D8·D4.
 - **Phase 7 은 사용자 지시로 `main` 에 병합했다** (2026-11-15, PR #8 squash → `d64b931`). CI `verify`·GitGuardian 통과 상태였다. 병합 뒤 `main` 자동 배포도 Ready 이고 스테이징 점검 32건을 다시 통과했다. **다만 `docs/PHASE.md` 의 Phase 7 사람 승인 칸은 아직 ☐ 다** — 승인 기록은 사람만 채운다. 그래서 상태는 `APPROVED` 가 아니라 `GATE_CHECK` 로 둔다.

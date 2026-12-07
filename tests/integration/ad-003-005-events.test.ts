@@ -13,6 +13,7 @@ import {
   POST as statusOptionsPost,
 } from "../../app/api/admin/event-status-options/route";
 import { GET as applicationsGet } from "../../app/api/admin/applications/route";
+import { GET as publicEvents } from "../../app/api/events/route";
 import {
   adminCookie,
   eventReservationBody,
@@ -217,5 +218,45 @@ describe("AD-003~005 설명회 관리", () => {
     expect(body.items[0].attendeeCount).toBe(2);
     expect(JSON.stringify(body)).not.toContain("김학부모");
     expect(JSON.stringify(body)).not.toContain("010-2222-3333");
+  });
+
+  test("AD-003 임시저장 설명회는 공개 목록과 예약에서 숨기고, 공개 저장하면 노출한다", async () => {
+    const draft = await db.event.create({
+      data: {
+        campusId: content.campusId,
+        managementCode: "DRAFT-2027",
+        title: "임시저장 설명회",
+        startsAt: new Date("2027-05-01T02:00:00.000Z"),
+        statusOptionId: content.openStatusOptionId,
+        publicationStatus: "DRAFT",
+      },
+    });
+
+    const before = await publicEvents(makeRequest("GET", "/api/events"));
+    expect((await before.json()).items.map((item: { id: string }) => item.id)).not.toContain(draft.id);
+
+    const rejected = await createEventReservation(
+      makeRequest("POST", "/api/event-reservations", { body: eventReservationBody(draft.id) }),
+    );
+    expect(rejected.status).toBe(404);
+    expect((await rejected.json()).code).toBe("NOT_FOUND");
+
+    const published = await eventPut(
+      makeRequest("PUT", `/api/admin/events/${draft.id}`, {
+        cookie,
+        body: {
+          campusId: content.campusId,
+          managementCode: draft.managementCode,
+          title: draft.title,
+          startsAt: draft.startsAt.toISOString(),
+          statusOptionId: content.openStatusOptionId,
+        },
+      }),
+      routeContext({ id: draft.id }),
+    );
+    expect(published.status).toBe(200);
+
+    const after = await publicEvents(makeRequest("GET", "/api/events"));
+    expect((await after.json()).items.map((item: { id: string }) => item.id)).toContain(draft.id);
   });
 });

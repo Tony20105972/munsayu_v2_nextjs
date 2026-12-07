@@ -14,7 +14,6 @@ import {
   groupCoursesByGrade,
   groupEventsByCampus,
   selectInstructorsByTeamKeyword,
-  toInstructorCardView,
   type CourseGroupView,
   type EventGroupView,
   type InstructorCardView,
@@ -76,10 +75,10 @@ export async function loadFacilityPhotos(
   return loadFacilityPhotoViews(campusKey);
 }
 
-/** PG-005 전체 강사진. */
+/** PG-005 대치팀 강사진. 팀별 관리자가 정한 노출 순서를 그대로 쓴다. */
 export async function loadInstructors(): Promise<InstructorCardView[]> {
   const instructors = await listInstructors();
-  return instructors.map(toInstructorCardView);
+  return selectInstructorsByTeamKeyword(instructors, "대치");
 }
 
 /** PG-006 분당점 강사진. 팀 이름에 `분당` 이 들어간 강사만 추린다. // ASM-043 */

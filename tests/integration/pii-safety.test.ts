@@ -71,7 +71,7 @@ describe("개인정보 노출 방지", () => {
         body: courseApplicationBody("missing-course-id"),
       }),
     );
-    expect(missingCourse.status).toBe(422);
+    expect(missingCourse.status).toBe(404);
     expectNoPii(await missingCourse.text());
 
     const cancel = await cancelRoute(

@@ -1,7 +1,7 @@
 import "server-only";
 import type { ApplicationCreatedResult, CourseApplicationInput } from "@/lib/contracts";
 import { db, isUniqueViolation } from "@/server/db";
-import { intakeClosed, validationFailed } from "@/server/errors";
+import { intakeClosed, notFound } from "@/server/errors";
 import { notifyQuietly } from "@/server/adapters/notify";
 import {
   getRetentionSetting,
@@ -25,6 +25,14 @@ export async function createCourseApplication(
 
   const insertOnce = (): Promise<InsertOutcome> =>
     db.$transaction(async (tx) => {
+      const course = await tx.course.findUnique({
+        where: { id: input.courseId },
+        select: { id: true, publicationStatus: true, intakeStatus: true },
+      });
+      if (!course || course.publicationStatus !== "PUBLISHED") {
+        throw notFound();
+      }
+
       const existing = await tx.courseApplication.findUnique({
         where: { idempotencyKey: input.idempotencyKey },
         select: { id: true, createdAt: true },
@@ -33,13 +41,6 @@ export async function createCourseApplication(
         return { id: existing.id, createdAt: existing.createdAt, replayed: true };
       }
 
-      const course = await tx.course.findUnique({
-        where: { id: input.courseId },
-        select: { id: true, intakeStatus: true },
-      });
-      if (!course) {
-        throw validationFailed({ courseId: ["강좌를 찾을 수 없습니다."] });
-      }
       if (course.intakeStatus !== "OPEN") {
         throw intakeClosed();
       }
