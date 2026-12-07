@@ -196,6 +196,8 @@ function consultationWhere(filter: ConsultationExportInput) {
           ],
         }
       : {}),
+    // 관리자 업무 감사 [승인] A항 — 「연락 안 한 것만」 필터.
+    ...(filter.uncontactedOnly ? { contactedAt: null } : {}),
   };
 }
 
@@ -231,6 +233,8 @@ export async function listConsultationApplications(
     status: row.status,
     appliedAt: row.createdAt.toISOString(),
     purgeEligibleAt: row.purgeEligibleAt?.toISOString() ?? null,
+    contactedAt: row.contactedAt?.toISOString() ?? null,
+    contactNote: row.contactNote,
   }));
 
   return {
@@ -312,6 +316,24 @@ export async function changeConsultationStatus(
   });
 
   return { updated: result.count };
+}
+
+/** 관리자 업무 감사 [승인] A항 — 연락 체크·메모를 저장한다. */
+export async function setConsultationContact(input: {
+  id: string;
+  contacted: boolean;
+  note: string | null;
+}): Promise<void> {
+  const existing = await db.consultationApplication.findUnique({
+    where: { id: input.id },
+    select: { id: true },
+  });
+  if (!existing) throw notFound();
+
+  await db.consultationApplication.update({
+    where: { id: input.id },
+    data: { contactedAt: input.contacted ? new Date() : null, contactNote: input.note },
+  });
 }
 
 /** EV-ADM-08 `선택삭제`: 행 자체를 지운다. 삭제도 기록에 남긴다. (AD-013) */

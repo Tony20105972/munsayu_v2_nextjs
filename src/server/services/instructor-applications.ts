@@ -274,6 +274,8 @@ function instructorWhere(filter: InstructorApplicationExportInput) {
     ...(createdAt ? { createdAt } : {}),
     // EV-ADM-09 의 검색 항목은 강사 실명 하나다.
     ...(filter.keyword ? { name: { contains: filter.keyword } } : {}),
+    // 관리자 업무 감사 [승인] A항 — 「연락 안 한 것만」 필터.
+    ...(filter.uncontactedOnly ? { contactedAt: null } : {}),
   };
 }
 
@@ -306,6 +308,8 @@ export async function listInstructorApplications(
     status: row.status,
     appliedAt: row.createdAt.toISOString(),
     purgeEligibleAt: row.purgeEligibleAt?.toISOString() ?? null,
+    contactedAt: row.contactedAt?.toISOString() ?? null,
+    contactNote: row.contactNote,
   }));
 
   return { items, total, page: filter.page, pageSize: filter.pageSize };
@@ -440,6 +444,24 @@ export async function changeInstructorApplicationStatus(
   });
 
   return { updated: result.count };
+}
+
+/** 관리자 업무 감사 [승인] A항 — 연락 체크·메모를 저장한다. */
+export async function setInstructorApplicationContact(input: {
+  id: string;
+  contacted: boolean;
+  note: string | null;
+}): Promise<void> {
+  const existing = await db.instructorApplication.findUnique({
+    where: { id: input.id },
+    select: { id: true },
+  });
+  if (!existing) throw notFound();
+
+  await db.instructorApplication.update({
+    where: { id: input.id },
+    data: { contactedAt: input.contacted ? new Date() : null, contactNote: input.note },
+  });
 }
 
 /** EV-ADM-09 `선택삭제`. 행과 함께 저장된 제출 서류 파일도 지운다. */

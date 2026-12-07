@@ -6,6 +6,7 @@ import {
   type AdminSmsSubscriptionList,
   type AdminSmsSubscriptionRow,
   type ApplicationCreatedResult,
+  type SmsPhoneCopyResult,
   type SmsSubscriptionDeleteInput,
   type SmsSubscriptionExportInput,
   type SmsSubscriptionFilterInput,
@@ -113,6 +114,8 @@ function smsWhere(filter: SmsSubscriptionExportInput) {
           ],
         }
       : {}),
+    // 관리자 업무 감사 [승인] A항 — 「연락 안 한 것만」 필터.
+    ...(filter.uncontactedOnly ? { contactedAt: null } : {}),
   };
 }
 
@@ -138,6 +141,8 @@ export async function listSmsSubscriptions(
     maskedGuardianPhone: maskPhone(row.guardianPhone),
     appliedAt: row.createdAt.toISOString(),
     purgeEligibleAt: row.purgeEligibleAt?.toISOString() ?? null,
+    contactedAt: row.contactedAt?.toISOString() ?? null,
+    contactNote: row.contactNote,
   }));
 
   return { items, total, page: filter.page, pageSize: filter.pageSize };
@@ -182,6 +187,56 @@ export async function revealSmsSubscription(
     retentionPolicyVersion: row.retentionPolicyVersion,
     auditId: audit.id,
   };
+}
+
+/** 관리자 업무 감사 [승인] A항 — 연락 체크·메모를 저장한다. */
+export async function setSmsSubscriptionContact(input: {
+  id: string;
+  contacted: boolean;
+  note: string | null;
+}): Promise<void> {
+  const existing = await db.smsSubscription.findUnique({
+    where: { id: input.id },
+    select: { id: true },
+  });
+  if (!existing) throw notFound();
+
+  await db.smsSubscription.update({
+    where: { id: input.id },
+    data: { contactedAt: input.contacted ? new Date() : null, contactNote: input.note },
+  });
+}
+
+/**
+ * 관리자 업무 감사 [승인] B항 — 학년(·검색어)으로 거른 결과의 연락처를 한 번에
+ * 복사한다. 복사는 CSV 내보내기와 같은 등급으로 기록에 남긴다.
+ */
+export async function copySmsSubscriptionPhones(
+  actorUserId: string,
+  filter: SmsSubscriptionExportInput,
+): Promise<SmsPhoneCopyResult> {
+  const rows = await takeForExport((take) =>
+    db.smsSubscription.findMany({
+      where: smsWhere(filter),
+      orderBy: { createdAt: "desc" },
+      take,
+      select: { guardianPhone: true },
+    }),
+  );
+
+  const phones = rows.map((row) => row.guardianPhone);
+
+  await writeAuditLog({
+    actorUserId,
+    action: "CSV_EXPORT",
+    resourceType: "SmsSubscriptionPhoneCopy",
+    filterSummary: summarizeFilter(
+      { grade: filter.grade, keyword: filter.keyword, from: filter.from, to: filter.to },
+      phones.length,
+    ),
+  });
+
+  return { phones, count: phones.length };
 }
 
 export async function deleteSmsSubscriptions(
