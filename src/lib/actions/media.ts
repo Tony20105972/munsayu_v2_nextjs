@@ -115,6 +115,7 @@ export async function updateMediaAltAction(formData: FormData): Promise<ActionRe
     await updateMediaAlt(admin.id, parsed.value);
     // 대체 텍스트는 공개 화면에 그대로 나간다.
     revalidateAll("/admin/media");
+    revalidatePath("/", "layout");
     return success();
   } catch (error) {
     return toFailure(error);
@@ -226,6 +227,7 @@ export async function upsertHomeBannerAction(
 
     const result = await upsertHomeBanner(admin.id, parsed.value);
     revalidateAll("/admin/media/banners");
+    revalidatePath("/", "layout");
     return success(result);
   } catch (error) {
     return toFailure(error);
@@ -242,6 +244,7 @@ export async function deleteHomeBannerAction(
 
     await deleteHomeBanner(admin.id, parsed.value.bannerId);
     revalidateAll("/admin/media/banners");
+    revalidatePath("/", "layout");
     return success();
   } catch (error) {
     return toFailure(error);
@@ -267,6 +270,7 @@ export async function upsertFacilityPhotoAction(
 
     const result = await upsertFacilityPhoto(admin.id, parsed.value);
     revalidateAll("/admin/media/facility");
+    revalidatePath("/", "layout");
     return success(result);
   } catch (error) {
     return toFailure(error);
@@ -283,6 +287,7 @@ export async function deleteFacilityPhotoAction(
 
     await deleteFacilityPhoto(admin.id, parsed.value.photoId);
     revalidateAll("/admin/media/facility");
+    revalidatePath("/", "layout");
     return success();
   } catch (error) {
     return toFailure(error);

@@ -147,6 +147,7 @@ export async function upsertConsultationTypeAction(
 
     await upsertConsultationType(parsed.value);
     revalidateAdmin("/admin/consultations", "/sub/abouttch3");
+    revalidatePath("/", "layout");
     return success();
   } catch (error) {
     return toFailure(error);
@@ -163,6 +164,7 @@ export async function deactivateConsultationTypeAction(
 
     await deactivateConsultationType(id.data);
     revalidateAdmin("/admin/consultations", "/sub/abouttch3");
+    revalidatePath("/", "layout");
     return success();
   } catch (error) {
     return toFailure(error);
@@ -302,6 +304,7 @@ export async function upsertNoticeAction(
 
     const result = await upsertNotice(parsed.value);
     revalidateAdmin("/admin/notices", "/notice", `/notice/${result.id}`);
+    revalidatePath("/", "layout");
     return success(result);
   } catch (error) {
     return toFailure(error);
@@ -320,6 +323,7 @@ export async function deleteNoticesAction(
 
     const result = await deleteNotices(parsed.value);
     revalidateAdmin("/admin/notices", "/notice");
+    revalidatePath("/", "layout");
     return success(result);
   } catch (error) {
     return toFailure(error);
@@ -339,6 +343,7 @@ export async function addNoticeAttachmentAction(
 
     const result = await addNoticeAttachment(noticeId.data, file);
     revalidateAdmin("/admin/notices", `/notice/${noticeId.data}`);
+    revalidatePath("/", "layout");
     return success(result);
   } catch (error) {
     return toFailure(error);
@@ -355,6 +360,7 @@ export async function removeNoticeAttachmentAction(
 
     await removeNoticeAttachment(id.data);
     revalidateAdmin("/admin/notices", "/notice");
+    revalidatePath("/", "layout");
     return success();
   } catch (error) {
     return toFailure(error);
@@ -380,6 +386,7 @@ export async function updateSiteSettingsAction(
     await updateSiteSettings(admin.id, parsed.value);
     // 설정이 바뀌면 버튼·메뉴를 쓰는 공개 화면도 다시 그린다.
     revalidateAdmin("/admin/settings", "/", "/sub/abouttch3", "/sub/Recruit");
+    revalidatePath("/", "layout");
     return success();
   } catch (error) {
     return toFailure(error);
