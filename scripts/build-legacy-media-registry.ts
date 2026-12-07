@@ -15,7 +15,6 @@ import { join, relative } from "node:path";
 import sharp from "sharp";
 import {
   ABOUT_INTRO_PHOTO,
-  FACILITY_FEATURE_PHOTOS,
   FACILITY_SLIDE_PHOTOS,
   HOME_HERO_BACKGROUNDS,
   INSTRUCTOR_PHOTOS,
@@ -54,11 +53,6 @@ for (const [campusKey, photos] of Object.entries(FACILITY_SLIDE_PHOTOS)) {
   });
 }
 
-const FEATURE_ALT_BY_SRC = new Map<string, string>();
-for (const photo of Object.values(FACILITY_FEATURE_PHOTOS)) {
-  if (photo) FEATURE_ALT_BY_SRC.set(photo.src, photo.alt);
-}
-
 const HOME_SLIDE_INDEX = new Map<string, number>(
   HOME_HERO_BACKGROUNDS.map((src, index) => [src, index + 1]),
 );
@@ -78,9 +72,6 @@ function altFor(url: string): string {
 
   const slide = HOME_SLIDE_INDEX.get(url);
   if (slide) return `메인 배너 배경 ${slide}`;
-
-  const feature = FEATURE_ALT_BY_SRC.get(url);
-  if (feature) return feature;
 
   const facility = FACILITY_CAMPUS_BY_SRC.get(url);
   if (facility) return `${facility.campus} 시설 사진 ${facility.index}`;

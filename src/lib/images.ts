@@ -104,46 +104,6 @@ export const FACILITY_SLIDE_PHOTOS: Record<string, readonly FacilitySlidePhoto[]
   ],
 };
 
-/**
- * `/sub/Facility` 공간 카드 사진. 레거시가 `images.unsplash.com` 을 핫링크하던 자리이고
- * 지금은 같은 사진을 내려받아 `public/images/facility/stock-*.jpg` 로 커밋해 두었다.
- * 레거시가 두 자리에서 같은 파일을 재사용한 것도 그대로 따른다. (EV-0012)
- *
- * `책과 글을 위한 교실` 칸은 원본이 Unsplash 에서 404 라 받지 못했다. 레거시 운영
- * 사이트에서도 이 칸이 깨져 있다. 사진 대신 CSS 처리로 둔다(`null`). // ASM-079
- */
-export const FACILITY_FEATURE_PHOTOS: Record<string, ImageAsset | null> = {
-  "절제된 색감과 따뜻한 소재": {
-    src: "/images/facility/stock-01.jpg",
-    alt: "절제된 색감과 따뜻한 소재",
-  },
-  "시야가 이어지는 공간": {
-    src: "/images/facility/stock-02.jpg",
-    alt: "시야가 이어지는 공간",
-  },
-  "책과 글을 위한 교실": null,
-  "역할이 분명한 동선": {
-    src: "/images/facility/stock-03.jpg",
-    alt: "역할이 분명한 동선",
-  },
-  "책과 가까워지는 북카페": {
-    src: "/images/facility/stock-04.jpg",
-    alt: "책과 가까워지는 북카페",
-  },
-  "편안하게 머무는 독서 자리": {
-    src: "/images/facility/stock-02.jpg",
-    alt: "편안하게 머무는 독서 자리",
-  },
-  "아이의 움직임까지 세심하게": {
-    src: "/images/facility/stock-05.jpg",
-    alt: "아이의 움직임까지 세심하게",
-  },
-  "머무는 시간 내내 쾌적하게": {
-    src: "/images/facility/stock-03.jpg",
-    alt: "머무는 시간 내내 쾌적하게",
-  },
-};
-
 /** `/sub/about` 1번 탭의 사진. 레거시 Unsplash 사진을 내려받아 커밋해 두었다. (EV-0012) */
 export const ABOUT_INTRO_PHOTO: ImageAsset = {
   src: "/images/about/class-scene.jpg",

@@ -1,9 +1,8 @@
-import Image from "next/image";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { FacilityCarousel } from "@/components/public/facility-carousel";
 import { loadFacilityPhotos } from "@/lib/data/public-content";
-import { DEFAULT_FACILITY_PHOTOS, FACILITY_FEATURE_PHOTOS } from "@/lib/images";
+import { DEFAULT_FACILITY_PHOTOS } from "@/lib/images";
 import { CAMPUSES, EXTERNAL_LINKS, type Campus } from "@/lib/site-config";
 
 /**
@@ -17,13 +16,11 @@ import { CAMPUSES, EXTERNAL_LINKS, type Campus } from "@/lib/site-config";
  * **두 탭의 본문이 모두 문서 안에 있다는 것**을 확인했고, 분당점 묶음 이름·제목·본문과
  * 마지막 안내 블록을 관찰값으로 채웠다. ASM-081 해소. (EV-0015)
  *
- * 공간 카드 사진은 레거시가 Unsplash 를 핫링크하던 자리다. 같은 사진을 내려받아
- * 커밋했고, 원본이 404 인 `책과 글을 위한 교실` 칸만 사진 없이 CSS 처리로 둔다. // ASM-079
+ * 공간 카드는 사진 없이 글만 보여 준다(2026-12-07 사용자 결정, Unsplash 사진 제거).
  *
  * 지점별 사진 갤러리는 관리자가 「이미지 관리 → 시설안내 사진」에서 추가·삭제·순서
  * 변경·설명 수정을 한다. (AD-015) 등록된 사진이 없거나 DB 를 읽지 못하면 지금
- * 커밋돼 있는 4장으로 그린다. 공간 카드 4칸 사진은 카드 제목과 1:1로 묶여 있어
- * 코드에 그대로 둔다. // ASM-093
+ * 커밋돼 있는 4장으로 그린다.
  *
  * 2026-12-04 facility-kakao-interactions 작업에서 운영 사이트를 다시 관찰해(OBSERVED,
  * 읽기 전용) 두 가지를 새로 확인했다. docs/reports/facility-parity.md 에 전문이 있다.
@@ -32,8 +29,7 @@ import { CAMPUSES, EXTERNAL_LINKS, type Campus } from "@/lib/site-config";
  *   재현했고 슬라이드별 문구는 `FACILITY_SLIDE_PHOTOS`(src/lib/images.ts)에 있다.
  * - 공간 카드 사진은 운영 사이트에서도 Bootstrap `ratio` 유틸리티 버그로 **전부**
  *   0px 높이가 되어 보이지 않는다(책과 글을 위한 교실 칸은 그와 별개로 404 이기도
- *   하다). 이 버그를 그대로 재현하면 화면이 더 나빠지므로, 사진을 보여 주는 지금
- *   V2 동작을 유지하기로 했다(ASM). 깨진 404 칸만 ASM-079 그대로 CSS 로 채운다.
+ *   하다). 2026-12-07 사용자 결정으로 공간 카드에서 사진을 아예 빼고 글만 두었다.
  */
 
 type FeatureCard = {
@@ -123,48 +119,20 @@ const CAMPUS_INTRO: Record<
 function FeatureList({ features }: { features: readonly FeatureCard[] }) {
   return (
     <ul className="mt-8 grid gap-5 md:grid-cols-2">
-      {features.map((feature) => {
-        const photo = FACILITY_FEATURE_PHOTOS[feature.title];
-
-        return (
-          <li
-            key={feature.eyebrow}
-            className="u-card overflow-hidden rounded-xl border border-line bg-surface"
-          >
-            {photo ? (
-              <div className="relative aspect-16/9 w-full bg-canvas">
-                <Image
-                  src={photo.src}
-                  alt={photo.alt}
-                  fill
-                  sizes="(min-width: 768px) 24rem, 100vw"
-                  className="object-cover"
-                />
-              </div>
-            ) : (
-              /*
-                레거시가 쓰던 원본 사진이 지금은 내려받을 수 없다(Unsplash 404).
-                레거시 화면에서도 이 칸은 깨져 있다. 사진 대신 색으로 자리를 채운다. // ASM-079
-              */
-              <div
-                aria-hidden="true"
-                className="aspect-16/9 w-full bg-linear-to-br from-banner-start/15 to-accent/15"
-              />
-            )}
-            <div className="p-6">
-              <p className="text-xs font-bold tracking-[0.2em] text-accent">
-                {feature.eyebrow}
-              </p>
-              <h3 className="mt-3 text-base font-bold text-ink">{feature.title}</h3>
-              {feature.body ? (
-                <p className="mt-3 text-sm leading-relaxed text-muted">
-                  {feature.body}
-                </p>
-              ) : null}
-            </div>
-          </li>
-        );
-      })}
+      {features.map((feature) => (
+        <li
+          key={feature.eyebrow}
+          className="u-card overflow-hidden rounded-xl border border-line bg-surface p-6"
+        >
+          <p className="text-xs font-bold tracking-[0.2em] text-accent">
+            {feature.eyebrow}
+          </p>
+          <h3 className="mt-3 text-base font-bold text-ink">{feature.title}</h3>
+          {feature.body ? (
+            <p className="mt-3 text-sm leading-relaxed text-muted">{feature.body}</p>
+          ) : null}
+        </li>
+      ))}
     </ul>
   );
 }
