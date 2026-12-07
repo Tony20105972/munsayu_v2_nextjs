@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { MediaPreview } from "@/components/admin/media-preview";
 import {
   FacilityPhotoDeleteButton,
   FacilityPhotoForm,
@@ -89,11 +89,14 @@ export default async function AdminFacilityPhotosPage() {
                     campusPhotos.map((photo) => (
                       <tr key={photo.id}>
                         <td className={ADMIN_TD_CLASS}>
-                          <Image
+                          <MediaPreview
                             src={photo.mediaUrl}
                             alt={photo.mediaAlt}
-                            width={120}
-                            height={90}
+                            filename={photo.mediaFilename}
+                            width={photo.mediaWidth}
+                            height={photo.mediaHeight}
+                            thumbnailWidth={120}
+                            thumbnailHeight={90}
                             className="h-[90px] w-30 rounded-md object-cover"
                           />
                         </td>

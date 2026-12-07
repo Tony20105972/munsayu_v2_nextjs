@@ -244,6 +244,7 @@ export async function createEventAction(formData: FormData): Promise<ActionResul
     if (isDraft) await createEventDraft(parsed.value);
     else await createEvent(parsed.value as import("@/lib/contracts").EventUpsertInput);
     revalidateAdmin("/admin/events", "/admin", "/sub/Presentation");
+    revalidatePath("/", "layout");
     return success();
   } catch (error) {
     return toFailure(error);
@@ -267,6 +268,7 @@ export async function updateEventAction(formData: FormData): Promise<ActionResul
       `/admin/events/${eventId.data}`,
       "/sub/Presentation",
     );
+    revalidatePath("/", "layout");
     return success();
   } catch (error) {
     return toFailure(error);
@@ -281,6 +283,7 @@ export async function deleteEventAction(formData: FormData): Promise<ActionResul
 
     await deleteEvent(eventId.data);
     revalidateAdmin("/admin/events", "/admin", "/sub/Presentation");
+    revalidatePath("/", "layout");
     return success();
   } catch (error) {
     return toFailure(error);
@@ -298,6 +301,7 @@ export async function changeEventStatusAction(
 
     await changeEventStatus(parsed.value);
     revalidateAdmin("/admin/events", "/sub/Presentation");
+    revalidatePath("/", "layout");
     return success();
   } catch (error) {
     return toFailure(error);
@@ -349,6 +353,7 @@ export async function createInstructorAction(
 
     await createInstructor(admin.id, parsed.value);
     revalidateAdmin("/admin/instructors", "/sub/abouttch1", "/sub/abouttch2");
+    revalidatePath("/", "layout");
     return success();
   } catch (error) {
     return toFailure(error);
@@ -368,6 +373,7 @@ export async function updateInstructorAction(
 
     await updateInstructor(admin.id, instructorId.data, parsed.value);
     revalidateAdmin("/admin/instructors", "/sub/abouttch1", "/sub/abouttch2");
+    revalidatePath("/", "layout");
     return success();
   } catch (error) {
     return toFailure(error);
@@ -384,6 +390,7 @@ export async function deleteInstructorAction(
 
     await deleteInstructor(instructorId.data);
     revalidateAdmin("/admin/instructors", "/sub/abouttch1", "/sub/abouttch2");
+    revalidatePath("/", "layout");
     return success();
   } catch (error) {
     return toFailure(error);
@@ -415,6 +422,7 @@ export async function setTeamMembershipAction(
 
     await setTeamMembership(parsed.value);
     revalidateAdmin("/admin/instructors", "/sub/abouttch1", "/sub/abouttch2");
+    revalidatePath("/", "layout");
     return success();
   } catch (error) {
     return toFailure(error);
@@ -434,6 +442,7 @@ export async function removeTeamMembershipAction(
 
     await removeTeamMembership(parsed.value.instructorId, parsed.value.teamId);
     revalidateAdmin("/admin/instructors", "/sub/abouttch1", "/sub/abouttch2");
+    revalidatePath("/", "layout");
     return success();
   } catch (error) {
     return toFailure(error);
@@ -469,6 +478,7 @@ export async function createCourseAction(formData: FormData): Promise<ActionResu
     if (isDraft) await createCourseDraft(parsed.value);
     else await createCourse(parsed.value as import("@/lib/contracts").CourseUpsertInput);
     revalidateAdmin("/admin/courses", "/admin", "/sub/schedule.n", "/sub/schedule.g");
+    revalidatePath("/", "layout");
     return success();
   } catch (error) {
     return toFailure(error);
@@ -488,6 +498,7 @@ export async function updateCourseAction(formData: FormData): Promise<ActionResu
     if (isDraft) await updateCourseDraft(courseId.data, parsed.value);
     else await updateCourse(courseId.data, parsed.value as import("@/lib/contracts").CourseUpsertInput);
     revalidateAdmin("/admin/courses", "/sub/schedule.n", "/sub/schedule.g");
+    revalidatePath("/", "layout");
     return success();
   } catch (error) {
     return toFailure(error);
@@ -502,6 +513,7 @@ export async function deleteCourseAction(formData: FormData): Promise<ActionResu
 
     await deleteCourse(courseId.data);
     revalidateAdmin("/admin/courses", "/admin", "/sub/schedule.n", "/sub/schedule.g");
+    revalidatePath("/", "layout");
     return success();
   } catch (error) {
     return toFailure(error);
@@ -521,6 +533,7 @@ export async function setCourseIntakeAction(formData: FormData): Promise<ActionR
 
     await setCourseIntake(parsed.value);
     revalidateAdmin("/admin/courses", "/sub/schedule.n", "/sub/schedule.g");
+    revalidatePath("/", "layout");
     return success();
   } catch (error) {
     return toFailure(error);
@@ -562,6 +575,7 @@ export async function updateRetentionSettingAction(
     // 보유기간 문구는 공개 신청·예약 모달의 동의 안내에도 그대로 나온다. 관리자 화면만
     // 무효화하면 공개 화면이 옛 문구를 계속 보여 준다. (BZ-002, 독립 리뷰 B-1)
     revalidateAdmin("/admin/privacy", ...PUBLIC_CONSENT_PATHS);
+    revalidatePath("/", "layout");
     return success();
   } catch (error) {
     return toFailure(error);

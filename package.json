@@ -31,6 +31,7 @@
     "db:unlock": "tsx --conditions=react-server scripts/unlock-login.ts",
     "postinstall": "prisma generate",
     "check:assets": "node scripts/check-public-assets.mjs",
+    "check:admin-words": "node scripts/check-admin-plain-language.mjs",
     "import:notices": "node scripts/import-legacy-notices.mjs",
     "build:media-registry": "tsx scripts/build-legacy-media-registry.ts",
     "bootstrap:admin": "tsx --conditions=react-server scripts/bootstrap-admin.ts",

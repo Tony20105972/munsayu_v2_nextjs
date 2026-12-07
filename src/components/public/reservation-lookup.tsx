@@ -263,8 +263,8 @@ export function ReservationLookup() {
       ) : null}
 
       {cancelTarget ? (
-        <ModalDialog open onClose={() => setCancelTarget(null)} titleId={cancelTitleId}>
-          <div className="px-6 py-6">
+        <ModalDialog open onClose={() => setCancelTarget(null)} titleId={cancelTitleId} mobileSheet>
+          <div className="min-h-0 overflow-y-auto overscroll-contain px-6 py-6 pr-16 pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
             <h2 id={cancelTitleId} className="text-lg font-bold text-ink">
               예약을 취소하시겠습니까?
             </h2>

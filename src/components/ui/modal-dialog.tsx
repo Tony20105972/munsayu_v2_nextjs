@@ -1,12 +1,16 @@
 "use client";
 
-import { useCallback, useEffect, useRef, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 
 type ModalDialogProps = {
   open: boolean;
   onClose: () => void;
   /** 제목 요소의 id. `aria-labelledby`로 연결한다. */
   titleId: string;
+  /** 공개 화면: 모바일은 화면을 꽉 채운 시트로 표시한다. */
+  mobileSheet?: boolean;
+  panelClassName?: string;
   children: ReactNode;
 };
 
@@ -24,9 +28,24 @@ const FOCUSABLE_SELECTOR = [
  * 열리면 안쪽으로 포커스를 가두고, Escape로 닫고, 닫으면 열기 전 요소로 포커스를 돌려준다.
  * (Phase 3 Gate 접근성 — 대화상자 키보드 이동)
  */
-export function ModalDialog({ open, onClose, titleId, children }: ModalDialogProps) {
+export function ModalDialog({
+  open,
+  onClose,
+  titleId,
+  mobileSheet = false,
+  panelClassName,
+  children,
+}: ModalDialogProps) {
   const panelRef = useRef<HTMLDivElement>(null);
   const previouslyFocusedRef = useRef<HTMLElement | null>(null);
+  const [mounted, setMounted] = useState(false);
+
+  // `document.body`가 없는 서버 렌더에서는 포털을 못 그린다. 서버·첫 클라이언트 렌더를
+  // null로 맞춰 하이드레이션 불일치를 피하고, 마운트 뒤에만 포털로 전환한다.
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setMounted(true);
+  }, []);
 
   const focusFirstElement = useCallback(() => {
     const panel = panelRef.current;
@@ -101,22 +120,38 @@ export function ModalDialog({ open, onClose, titleId, children }: ModalDialogPro
     };
   }, [focusFirstElement, onClose, open]);
 
-  if (!open) {
+  if (!open || !mounted) {
     return null;
   }
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/50 p-4 sm:items-center">
+  return createPortal(
+    <div
+      className="fixed inset-0 z-[100] flex items-start justify-center bg-black/60 sm:items-center sm:p-4"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+    >
       <div
         ref={panelRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className="my-8 w-full max-w-xl rounded-xl bg-surface shadow-xl"
+        className={`${mobileSheet
+          ? "relative flex h-[100dvh] w-full flex-col overflow-hidden bg-surface shadow-xl sm:h-auto sm:max-h-[calc(100dvh-2rem)] sm:max-w-xl sm:rounded-xl"
+          : "relative my-8 w-full max-w-xl rounded-xl bg-surface shadow-xl"} ${panelClassName ?? ""}`}
       >
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="닫기"
+          className="absolute top-3 right-3 z-10 flex size-11 items-center justify-center rounded-md text-2xl leading-none text-muted transition-colors hover:bg-canvas focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+        >
+          <span aria-hidden="true">×</span>
+        </button>
         {children}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

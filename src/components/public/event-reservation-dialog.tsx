@@ -102,21 +102,14 @@ export function EventReservationDialog({
   }
 
   return (
-    <ModalDialog open onClose={onClose} titleId={titleId}>
-      <div className="flex items-start justify-between gap-4 border-b border-line px-6 py-5">
+    <ModalDialog open onClose={onClose} titleId={titleId} mobileSheet>
+      <div className="shrink-0 border-b border-line px-6 py-5 pr-16">
         <h2 id={titleId} className="text-lg font-bold text-ink">
           {event.campusName} 설명회 예약 신청
         </h2>
-        <button
-          type="button"
-          onClick={onClose}
-          className="rounded-md border border-line px-3 py-1.5 text-sm font-bold text-muted hover:bg-canvas"
-        >
-          닫기
-        </button>
       </div>
 
-      <div className="px-6 py-5">
+      <div className="min-h-0 overflow-y-auto overscroll-contain px-6 py-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))]">
         <div className="rounded-md border border-line bg-canvas px-4 py-3 text-sm">
           <p className="font-bold text-ink">선택한 설명회 정보 [{event.campusName}]</p>
           <p className="mt-1 text-ink">{event.title}</p>

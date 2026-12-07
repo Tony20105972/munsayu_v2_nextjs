@@ -454,6 +454,13 @@ export const noticeDeleteSchema = z.object({
 });
 export type NoticeDeleteInput = z.infer<typeof noticeDeleteSchema>;
 
+/** 목록에서 바로 게시 상태를 바꾼다(관리자 업무 감사 과제 2). */
+export const noticeStatusChangeSchema = z.object({
+  noticeId: cuidLikeIdSchema,
+  status: z.enum(NOTICE_STATUSES),
+});
+export type NoticeStatusChangeInput = z.infer<typeof noticeStatusChangeSchema>;
+
 /** AD-010 설명회 알림 신청 내역(레거시 `문자신청내역`). 발송 기능은 없다. */
 export const smsSubscriptionFilterSchema = paginationSchema.extend({
   keyword: z.string().trim().max(40).optional(),

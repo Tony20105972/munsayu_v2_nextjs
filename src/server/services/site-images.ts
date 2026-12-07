@@ -27,10 +27,16 @@ import { assertMediaExists, logMediaAttachment } from "@/server/services/media";
  * 메인 배너 (PG-001)
  * ------------------------------------------------------------------ */
 
-export async function listAdminHomeBanners(): Promise<AdminHomeBannerRow[]> {
+export async function listAdminHomeBanners(): Promise<
+  (AdminHomeBannerRow & {
+    mediaFilename: string | null;
+    mediaWidth: number | null;
+    mediaHeight: number | null;
+  })[]
+> {
   const rows = await db.homeBanner.findMany({
     orderBy: [{ displayOrder: "asc" }, { createdAt: "asc" }],
-    include: { media: { select: { url: true, alt: true } } },
+    include: { media: { select: { url: true, alt: true, filename: true, width: true, height: true } } },
   });
 
   return rows.map((row) => ({
@@ -38,6 +44,9 @@ export async function listAdminHomeBanners(): Promise<AdminHomeBannerRow[]> {
     mediaId: row.mediaId,
     mediaUrl: row.media?.url ?? null,
     mediaAlt: row.media?.alt ?? null,
+    mediaFilename: row.media?.filename ?? null,
+    mediaWidth: row.media?.width ?? null,
+    mediaHeight: row.media?.height ?? null,
     eyebrow: row.eyebrow,
     headline: row.headline,
     body: row.body,
@@ -143,10 +152,12 @@ export async function loadHomeBannerViews(): Promise<readonly HomeBannerView[]> 
  * 시설안내 사진 (PG-004)
  * ------------------------------------------------------------------ */
 
-export async function listAdminFacilityPhotos(): Promise<AdminFacilityPhotoRow[]> {
+export async function listAdminFacilityPhotos(): Promise<
+  (AdminFacilityPhotoRow & { mediaFilename: string; mediaWidth: number; mediaHeight: number })[]
+> {
   const rows = await db.facilityPhoto.findMany({
     orderBy: [{ campusKey: "asc" }, { displayOrder: "asc" }, { createdAt: "asc" }],
-    include: { media: { select: { url: true, alt: true } } },
+    include: { media: { select: { url: true, alt: true, filename: true, width: true, height: true } } },
   });
 
   return rows.map((row) => ({
@@ -155,6 +166,9 @@ export async function listAdminFacilityPhotos(): Promise<AdminFacilityPhotoRow[]
     mediaId: row.mediaId,
     mediaUrl: row.media.url,
     mediaAlt: row.media.alt,
+    mediaFilename: row.media.filename,
+    mediaWidth: row.media.width,
+    mediaHeight: row.media.height,
     caption: row.caption,
     displayOrder: row.displayOrder,
     isVisible: row.isVisible,
