@@ -27,24 +27,24 @@
 
 ## 2. 확정 결정 (D = `docs/PHASE.md` 결정표, ADR = `docs/decisions/`)
 
-| # | 결정 |
-|---|---|
-| D1 | 원본 사진·서버 백업 확보 불가 → 레거시 데이터 이관 없음 (ADR-003) |
-| D2 | PostgreSQL + Prisma 신규 구축 (ADR-003) |
-| D3 | 배포는 Vercel 전제, DB·이미지 저장소는 어댑터 분리 — 기본안 ASM-008 (ADR-003) |
-| D4 | 문자 발송 없음. 계정 기능용 메일만 (MailAdapter + console/Resend) (ADR-004) |
-| D5 | 단일 관리자 역할, 관리자가 계정 추가·삭제 (ADR-003) |
-| D6 | 레거시 이미지는 학원 귀속, 폰트는 라이선스 확인 전 대체 (ADR-004) |
-| D7·D8 | 도메인·DNS 권한, 전환 일정 — **미정** (Phase 7 전) |
-| D9 | 설명회: 수동 상태 전환, 정원 미강제, 1건 최대 2명, 의도적 재신청 허용 (ADR-004) |
-| D10 | 운영 DB 를 스테이징과 **따로** 둔다 — 전환 때 운영용 Neon 프로젝트 신설 (ADR-009) |
-| ADR-002 | Phase 1 Gate의 관찰 가능 범위 |
-| ADR-005 | 인증 설계와 비밀번호 해시(argon2id) |
-| ADR-006 | 공지 본문 편집기와 HTML 정리기(sanitize-html) |
-| ADR-007 | Phase 5 관리자 범위 변경 — AD-009·AD-011·AD-014 포함 |
-| ADR-008 | 관리자 이미지 업로드·보관함, 삭제와 「숨기기」 (AD-015) |
+| #       | 결정                                                                                        |
+| ------- | ------------------------------------------------------------------------------------------- |
+| D1      | 원본 사진·서버 백업 확보 불가 → 레거시 데이터 이관 없음 (ADR-003)                           |
+| D2      | PostgreSQL + Prisma 신규 구축 (ADR-003)                                                     |
+| D3      | 배포는 Vercel 전제, DB·이미지 저장소는 어댑터 분리 — 기본안 ASM-008 (ADR-003)               |
+| D4      | 문자 발송 없음. 계정 기능용 메일만 (MailAdapter + console/Resend) (ADR-004)                 |
+| D5      | 단일 관리자 역할, 관리자가 계정 추가·삭제 (ADR-003)                                         |
+| D6      | 레거시 이미지는 학원 귀속, 폰트는 라이선스 확인 전 대체 (ADR-004)                           |
+| D7·D8   | 도메인·DNS 권한, 전환 일정 — **미정** (Phase 7 전)                                          |
+| D9      | 설명회: 수동 상태 전환, 정원 미강제, 1건 최대 2명, 의도적 재신청 허용 (ADR-004)             |
+| D10     | 운영 DB 를 스테이징과 **따로** 둔다 — 전환 때 운영용 Neon 프로젝트 신설 (ADR-009)           |
+| ADR-002 | Phase 1 Gate의 관찰 가능 범위                                                               |
+| ADR-005 | 인증 설계와 비밀번호 해시(argon2id)                                                         |
+| ADR-006 | 공지 본문 편집기와 HTML 정리기(sanitize-html)                                               |
+| ADR-007 | Phase 5 관리자 범위 변경 — AD-009·AD-011·AD-014 포함                                        |
+| ADR-008 | 관리자 이미지 업로드·보관함, 삭제와 「숨기기」 (AD-015)                                     |
 | ADR-009 | 운영 DB 분리(D10)와 Phase 7 Gate 2·5 **대체 인정** (서명된 PUT 주소 · 모니터링은 계획 수립) |
-| ADR-010 | 관리자 비밀번호 바꾸기·초기화 (AD-016) — 세션 전부 끊기, 임시 비밀번호 1회 표시, 변경 강제 |
+| ADR-010 | 관리자 비밀번호 바꾸기·초기화 (AD-016) — 세션 전부 끊기, 임시 비밀번호 1회 표시, 변경 강제  |
 
 ## 3. 유효한 ASM (전문·근거는 `docs/reports/open-questions.md`)
 
@@ -115,13 +115,13 @@
 
 ## 4. 기능 ID 상태 (전부 구현·테스트 통과. 동등성 확인만 Phase 5에 남음 — `docs/reports/migration-status.md`)
 
-| 구분 | ID | 비고 |
-|---|---|---|
-| PG 14/14 | 001 홈 · 002 about · 003 Location · 004 Facility · 005~007 abouttch1~3 · 008 schedule.n · 009 schedule.g · 010 Presentation · 011 Check · 012 notice · 013 login · 014 register | `app/(public)/**` |
-| FM 3/3 | 001 강좌 신청 · 002 설명회 예약(신규 설계) · 003 회원 lifecycle | `src/server/services/*applications*, accounts.ts` |
-| BZ 2/2 | 001 마감 상태 신청 차단 · 002 개인정보 보유 문구·파기 연동 | `services/courses.ts, events.ts, privacy.ts` |
-| AD 16/16 | 001 로그인 · 002 회원·관리자 계정 · 003 설명회 · 004 상태 전환 · 005 예약자 집계 · 006 강사·팀 · 007 강좌 · 008 강좌 신청 · 009 상담 · 010 알림 신청 · 011 강사 지원 · 012 분석 ID 자리 · 013 개인정보·CSV·파기 · 014 공지 · 015 이미지 관리(올리기·교체·삭제·숨기기) · 016 비밀번호 바꾸기·초기화(ADR-010) | `app/admin/(authed)/**` |
-| RT 4/4 | 001 공지 308 · 002 인증 308 · 003 외부 진단 링크 · 004 `/uAdmin`·`/adm` 410 | `proxy.ts` |
+| 구분     | ID                                                                                                                                                                                                                                                                                                          | 비고                                              |
+| -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| PG 14/14 | 001 홈 · 002 about · 003 Location · 004 Facility · 005~007 abouttch1~3 · 008 schedule.n · 009 schedule.g · 010 Presentation · 011 Check · 012 notice · 013 login · 014 register                                                                                                                             | `app/(public)/**`                                 |
+| FM 3/3   | 001 강좌 신청 · 002 설명회 예약(신규 설계) · 003 회원 lifecycle                                                                                                                                                                                                                                             | `src/server/services/*applications*, accounts.ts` |
+| BZ 2/2   | 001 마감 상태 신청 차단 · 002 개인정보 보유 문구·파기 연동                                                                                                                                                                                                                                                  | `services/courses.ts, events.ts, privacy.ts`      |
+| AD 16/16 | 001 로그인 · 002 회원·관리자 계정 · 003 설명회 · 004 상태 전환 · 005 예약자 집계 · 006 강사·팀 · 007 강좌 · 008 강좌 신청 · 009 상담 · 010 알림 신청 · 011 강사 지원 · 012 분석 ID 자리 · 013 개인정보·CSV·파기 · 014 공지 · 015 이미지 관리(올리기·교체·삭제·숨기기) · 016 비밀번호 바꾸기·초기화(ADR-010) | `app/admin/(authed)/**`                           |
+| RT 4/4   | 001 공지 308 · 002 인증 308 · 003 외부 진단 링크 · 004 `/uAdmin`·`/adm` 410                                                                                                                                                                                                                                 | `proxy.ts`                                        |
 
 ## 5. 폴더 구조 (요약)
 
@@ -133,29 +133,30 @@ tests/{unit,integration,e2e,visual}/      docs/{contracts,decisions,reports,evid
 ```
 
 - P8-동일화 PR-B: 강사 직책, 강좌 운영기간·담당·상세, 설명회 상세·안내·노출 순서를 추가했다. 공개 설명회는 지점별 묶음 대신 한 목록이다.
+- 임시 기능: 관리자 시간표에서 「엑셀로 한 번에 바꾸기」로 대치점·분당점 배정 엑셀을 미리보기 후 반영한다. 정식 시간표 관리가 생기면 관련 파일을 제거한다.
 - 신규 ASM-103·104, ASM-044 해소 및 ASM-071 대체 기록은 `docs/reports/open-questions.md`에 있다.
 - 마이그레이션 `20261207090000_p8_parity_fields`는 선택 칼럼만 더하며 기존 행을 바꾸지 않는다.
 - **카이로스 이식 2/3(관리자 업무 감사 [승인] A·B항)**: `CourseApplication`·`EventReservation`·`ConsultationApplication`·`InstructorApplication`·`SmsSubscription`에 `contactedAt`·`contactNote` 추가(마이그레이션 `20261207062501_add_contact_tracking`, ADD COLUMN만). 「들어온 신청 확인」을 `/admin/applications/course`(반별 명단) · `/admin/applications/event`(설명회 명단)로 분리했다. 두 명단은 이름·연락처를 가리지 않고 바로 보여 주며([승인] B항), 페이지 제한 없이 전체를 보여 주고 같은 반/설명회 안의 재신청을 이름+학교+연락처(설명회는 이름+연락처, 숫자만)로 묶어 "중복 N건" 배지로 펼쳐 본다. 반 이름("지점_강좌명_강의시간")은 목록·명단이 `formatCourseClassName` 하나를 같이 쓴다. 다섯 신청 종류 전부에 「연락함」 체크·메모(저장은 같은 버튼)와 「연락 안 한 것만」 필터를 더했고, 알림 신청은 학년으로 거른 연락처를 한 번에 복사하는 기능을 더했다(복사는 CSV 내보내기와 같은 등급으로 기록). 파기 실행은 `contactNote`도 함께 비운다. 기존 마스킹·「원문 보기」 경로(`/api/admin/applications` 계열, `listApplications`/`revealApplication`)는 테스트로 고정돼 있어 그대로 둔다.
 
 ## 6. 자주 쓰는 명령
 
-| 목적 | 명령 |
-|---|---|
-| DB 켜기·끄기 | `npm run db:start` / `npm run db:stop` (포트 55433) |
-| 마이그레이션·시드 | `npm run db:deploy` · `npm run db:seed` · `npm run db:reset` |
-| 개발 서버 | `npm run dev` (http://localhost:3000, 관리자 `/admin/login`) |
-| 빠른 검사 | `npm run check` (typecheck + lint + 변경분 단위 테스트) |
-| 단위·통합 | `npm run test:unit` · `npm run test:integration` |
-| 기능별 통합 | `npm run test:feature -- ad-015` (파일명 일부, 예: `fm-001`, `pg-012`) |
-| E2E | `npm run e2e` |
-| 시각 회귀 전체 / 한 화면 | `npm run e2e:visual` / `npm run e2e:visual:page -- PG-001` |
-| 전체 검증 | `npm run verify:all` (assets + check + 전체 테스트 + E2E + 시각 회귀) |
-| 로그인 잠금 풀기(로컬 전용) | `npm run db:unlock` · `npm run db:unlock -- <아이디>` |
-| 보조 | `npm run check:assets` · `npm run build:media-registry` · `npm run import:notices -- --dry-run` |
-| 첫 관리자 1명 만들기 | `BOOTSTRAP_ADMIN_ID=<아이디> BOOTSTRAP_ADMIN_EMAIL=<메일> npm run bootstrap:admin` (임시 비밀번호는 터미널에 한 번만) |
-| 직접 접속 주소로 마이그레이션 | `npm run db:deploy:direct` (`DATABASE_URL_UNPOOLED` 우선) |
-| 스테이징 점검 32건 | `STAGING_BASE_URL=<주소> VERCEL_AUTOMATION_BYPASS_SECRET=<열쇠> npm run e2e:staging` (아무것도 만들지 않는다. 32통과 + 올리기 1건 건너뜀) |
-| 스테이징에 사진 한 장 올려 보기 | 위 두 변수 + `STAGING_ADMIN_ID`·`STAGING_ADMIN_PASSWORD`·`STAGING_UPLOAD_IMAGE` 를 주고 `npx playwright test --project=staging blob-upload` (**자료를 만든다**) |
-| 스테이징 환경 변수를 별도 파일로 | `npx vercel env pull --environment=production --yes .env.staging` → 명령마다 `DOTENV_CONFIG_PATH=.env.staging` (끝나면 지운다) |
+| 목적                             | 명령                                                                                                                                                            |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| DB 켜기·끄기                     | `npm run db:start` / `npm run db:stop` (포트 55433)                                                                                                             |
+| 마이그레이션·시드                | `npm run db:deploy` · `npm run db:seed` · `npm run db:reset`                                                                                                    |
+| 개발 서버                        | `npm run dev` (http://localhost:3000, 관리자 `/admin/login`)                                                                                                    |
+| 빠른 검사                        | `npm run check` (typecheck + lint + 변경분 단위 테스트)                                                                                                         |
+| 단위·통합                        | `npm run test:unit` · `npm run test:integration`                                                                                                                |
+| 기능별 통합                      | `npm run test:feature -- ad-015` (파일명 일부, 예: `fm-001`, `pg-012`)                                                                                          |
+| E2E                              | `npm run e2e`                                                                                                                                                   |
+| 시각 회귀 전체 / 한 화면         | `npm run e2e:visual` / `npm run e2e:visual:page -- PG-001`                                                                                                      |
+| 전체 검증                        | `npm run verify:all` (assets + check + 전체 테스트 + E2E + 시각 회귀)                                                                                           |
+| 로그인 잠금 풀기(로컬 전용)      | `npm run db:unlock` · `npm run db:unlock -- <아이디>`                                                                                                           |
+| 보조                             | `npm run check:assets` · `npm run build:media-registry` · `npm run import:notices -- --dry-run`                                                                 |
+| 첫 관리자 1명 만들기             | `BOOTSTRAP_ADMIN_ID=<아이디> BOOTSTRAP_ADMIN_EMAIL=<메일> npm run bootstrap:admin` (임시 비밀번호는 터미널에 한 번만)                                           |
+| 직접 접속 주소로 마이그레이션    | `npm run db:deploy:direct` (`DATABASE_URL_UNPOOLED` 우선)                                                                                                       |
+| 스테이징 점검 32건               | `STAGING_BASE_URL=<주소> VERCEL_AUTOMATION_BYPASS_SECRET=<열쇠> npm run e2e:staging` (아무것도 만들지 않는다. 32통과 + 올리기 1건 건너뜀)                       |
+| 스테이징에 사진 한 장 올려 보기  | 위 두 변수 + `STAGING_ADMIN_ID`·`STAGING_ADMIN_PASSWORD`·`STAGING_UPLOAD_IMAGE` 를 주고 `npx playwright test --project=staging blob-upload` (**자료를 만든다**) |
+| 스테이징 환경 변수를 별도 파일로 | `npx vercel env pull --environment=production --yes .env.staging` → 명령마다 `DOTENV_CONFIG_PATH=.env.staging` (끝나면 지운다)                                  |
 
 통합·E2E 테스트는 DB가 켜져 있어야 한다. 환경 변수 키 이름과 첫 관리자 계정 만드는 방법은 `docs/LOCAL_DEV.md`.
