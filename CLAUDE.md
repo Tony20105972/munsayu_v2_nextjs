@@ -67,7 +67,8 @@
 - 작업 단위: `feat/<기능ID>-<짧은설명>`, `docs/phase-N`, `fix/...`
 - 병렬 작업은 Git worktree로 분리합니다 (`../munsayu-v2-fe`, `../munsayu-v2-be`).
 - 프론트·백엔드가 같은 파일을 동시에 고치지 않습니다. 공유 지점은 `src/lib/contracts/`의 타입과 `docs/contracts/openapi.yaml`뿐이며, 계약을 바꾸려면 먼저 계약 문서를 수정하고 사용자 승인을 받습니다.
-- CI(타입체크·린트·테스트)가 통과해야 병합합니다.
+- 병합 기준은 로컬 `npm run build` 통과입니다. 통과하면 CI를 기다리지 않고 squash merge 합니다(사용자 결정 2026-12-07). GitHub CI 결과는 참고용입니다.
+- `prisma/migrations`에 새 마이그레이션이 있는 PR은 병합 전에 로컬 DB에서 `npm run db:deploy`도 통과해야 합니다. main 병합은 스테이징 DB 마이그레이션을 바로 실행합니다.
 
 ---
 
