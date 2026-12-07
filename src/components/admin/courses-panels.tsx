@@ -222,16 +222,18 @@ export function CourseDeleteButton({
       buttonLabel="삭제"
       dialogTitle="강좌를 삭제하시겠습니까?"
       confirmLabel="삭제하기"
+      requiresConfirmation={applicationCount > 0}
+      confirmationLabel="신청도 함께 삭제되는 것을 확인했습니다."
       dialogBody={
         <>
           <p>
             <strong className="font-bold text-ink">{title}</strong> 을 지웁니다.
           </p>
           {applicationCount > 0 ? (
-            <p>
-              이 강좌에는 신청이 {applicationCount}건 있어 삭제되지 않습니다. 신청
-              기록을 함께 잃지 않기 위한 제한입니다. 「접수마감」으로 바꿔 주세요.
-            </p>
+            <>
+              <p>신청 {applicationCount}건도 함께 삭제됩니다. 되돌릴 수 없습니다.</p>
+              <a href={`/api/admin/applications/export?kind=course&courseId=${courseId}`} className="inline-flex rounded border border-line bg-canvas px-2 py-1 font-bold text-brand hover:bg-line/40">먼저 엑셀로 받기</a>
+            </>
           ) : (
             <p>신청 기록이 없으므로 지울 수 있습니다. 되돌릴 수 없습니다.</p>
           )}

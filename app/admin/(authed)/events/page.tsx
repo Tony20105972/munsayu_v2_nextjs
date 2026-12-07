@@ -5,6 +5,8 @@ import {
   EventStatusForm,
   EventStatusOptionCreateForm,
 } from "@/components/admin/events-panels";
+import { SortableOrderList } from "@/components/admin/sortable-order-list";
+import { saveEventOrderAction } from "@/lib/actions/admin";
 import {
   ADMIN_TABLE_CLASS,
   ADMIN_TD_CLASS,
@@ -114,6 +116,7 @@ export default async function AdminEventsPage({ searchParams }: EventsPageProps)
         headingId="event-list"
         description="예약 건수와 참석 인원 합계는 서로 다른 숫자입니다. 한 예약에 최대 2명이 들어갈 수 있습니다."
       >
+        <div className="mb-6 rounded-md border border-line bg-surface p-3"><p className="mb-3 text-sm text-muted">손잡이를 끌거나 ▲▼로 공개 노출 순서를 바꾼 뒤 저장하세요.</p><SortableOrderList action={saveEventOrderAction} items={events.map((event) => ({ id: event.id, label: event.title || "(제목 없음)", detail: event.managementCode }))} /></div>
         <AdminTableScroll>
           <table className={ADMIN_TABLE_CLASS}>
             <caption className="sr-only">설명회 목록</caption>
@@ -207,7 +210,7 @@ export default async function AdminEventsPage({ searchParams }: EventsPageProps)
                           >
                             수정·집계
                           </Link>
-                          <EventDeleteButton eventId={event.id} title={event.title} />
+                          <EventDeleteButton eventId={event.id} title={event.title} reservationCount={total?.reservationCount ?? 0} />
                         </div>
                         <details className="mt-2">
                           <summary className="cursor-pointer font-bold text-brand">복사해서 새 설명회 만들기</summary>

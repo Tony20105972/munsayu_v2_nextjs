@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ApplicationRosterTable } from "@/components/admin/application-roster-table";
+import { ApplicationImport } from "@/components/admin/application-import";
 import { AdminPageHeading, AdminPanel, AuditNotice } from "@/components/admin/ui";
 import { applicationFilterSchema } from "@/lib/contracts";
 import { formatCourseClassName } from "@/lib/view-models";
@@ -59,6 +60,7 @@ export default async function CourseApplicationDetailPage({
             rows={list.items}
             exportHref={`/api/admin/applications/export?kind=course&courseId=${courseId}`}
           />
+          <ApplicationImport kind="course" targetId={courseId} />
         </div>
       </AdminPanel>
     </>

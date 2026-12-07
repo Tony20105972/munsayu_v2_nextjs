@@ -5,6 +5,8 @@ import {
   CourseEditForm,
   CourseIntakeForm,
 } from "@/components/admin/courses-panels";
+import { SortableOrderList } from "@/components/admin/sortable-order-list";
+import { saveCourseOrderAction } from "@/lib/actions/admin";
 import {
   ADMIN_TABLE_CLASS,
   ADMIN_TD_CLASS,
@@ -46,7 +48,7 @@ export default async function AdminCoursesPage({ searchParams }: CoursesPageProp
 
   const [campuses, list] = await Promise.all([
     listCampuses(),
-    listAdminCourses(filter),
+    listAdminCourses({ ...filter, page: 1, pageSize: 9999 }),
   ]);
 
   const campusOptions = campuses.map((campus) => ({
@@ -54,6 +56,11 @@ export default async function AdminCoursesPage({ searchParams }: CoursesPageProp
     label: campus.name,
   }));
   const lastPage = Math.max(1, Math.ceil(list.total / (filter.pageSize ?? 20)));
+  const courseGroups = new Map<string, typeof list.items>();
+  for (const course of list.items) {
+    const key = `${course.campusName}\u0000${course.gradeTitle ?? "학년 미지정"}`;
+    courseGroups.set(key, [...(courseGroups.get(key) ?? []), course]);
+  }
 
   function pageHref(page: number): string {
     const params = new URLSearchParams();
@@ -132,6 +139,10 @@ export default async function AdminCoursesPage({ searchParams }: CoursesPageProp
         title={`강좌 목록 (${list.total}개 중 ${list.items.length}개)`}
         headingId="course-list"
       >
+        <p className="mb-4 text-sm text-muted">지점·학년 묶음을 열어 손잡이를 끌거나 ▲▼로 순서를 바꾼 뒤 저장하세요. 공개 시간표에 바로 반영됩니다.</p>
+        <div className="mb-6 space-y-3">
+          {[...courseGroups.entries()].map(([key, courses]) => <details key={key} className="rounded-md border border-line bg-surface p-3" open><summary className="cursor-pointer font-bold text-ink">{key.replace("\u0000", " · ")} ({courses.length})</summary><div className="mt-3"><SortableOrderList action={saveCourseOrderAction} items={courses.map((course) => ({ id: course.id, label: course.title || "(제목 없음)", detail: course.scheduleText ?? undefined }))} /></div></details>)}
+        </div>
         <AdminTableScroll>
           <table className={ADMIN_TABLE_CLASS}>
             <caption className="sr-only">강좌 목록</caption>

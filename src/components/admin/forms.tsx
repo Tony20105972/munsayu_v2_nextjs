@@ -196,6 +196,8 @@ export function AdminConfirmButton<TData>({
   confirmLabel,
   tone = "danger",
   disabled = false,
+  requiresConfirmation = false,
+  confirmationLabel = "삭제 내용을 확인했습니다.",
   onSuccess,
 }: {
   action: (formData: FormData) => Promise<ActionResult<TData>>;
@@ -206,6 +208,9 @@ export function AdminConfirmButton<TData>({
   confirmLabel: string;
   tone?: "danger" | "normal";
   disabled?: boolean;
+  /** 신청·예약도 함께 지우는 경우처럼, 명시적으로 한 번 더 확인해야 하는 동작. */
+  requiresConfirmation?: boolean;
+  confirmationLabel?: string;
   onSuccess?: (data: TData) => void;
 }) {
   const router = useRouter();
@@ -213,6 +218,7 @@ export function AdminConfirmButton<TData>({
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [confirmed, setConfirmed] = useState(false);
 
   const disabledClass = "disabled:cursor-not-allowed disabled:opacity-60";
   const buttonClass =
@@ -227,6 +233,7 @@ export function AdminConfirmButton<TData>({
         formData.append(key, one);
       }
     }
+    if (requiresConfirmation) formData.set("deleteConfirmed", "true");
 
     setPending(true);
     setError(null);
@@ -250,7 +257,7 @@ export function AdminConfirmButton<TData>({
         type="button"
         className={buttonClass}
         disabled={disabled}
-        onClick={() => setOpen(true)}
+        onClick={() => { setConfirmed(false); setError(null); setOpen(true); }}
       >
         {buttonLabel}
       </button>
@@ -274,6 +281,18 @@ export function AdminConfirmButton<TData>({
               </p>
             ) : null}
 
+            {requiresConfirmation ? (
+              <label className="mt-4 flex items-start gap-2 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm font-bold text-ink">
+                <input
+                  type="checkbox"
+                  checked={confirmed}
+                  onChange={(event) => setConfirmed(event.target.checked)}
+                  className="mt-0.5 size-4"
+                />
+                {confirmationLabel}
+              </label>
+            ) : null}
+
             <div className="mt-6 flex gap-3">
               <button
                 type="button"
@@ -284,7 +303,7 @@ export function AdminConfirmButton<TData>({
               </button>
               <button
                 type="button"
-                disabled={pending}
+                disabled={pending || (requiresConfirmation && !confirmed)}
                 onClick={confirm}
                 className="flex-1 rounded-md bg-brand px-4 py-2.5 text-sm font-bold text-white hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-60"
               >
