@@ -219,6 +219,7 @@ export default async function AdminCoursesPage({ searchParams }: CoursesPageProp
                               gradeTitle: course.gradeTitle,
                               scheduleText: course.scheduleText,
                               startDate: toDateInputValue(course.startDate),
+                              endDate: toDateInputValue(course.endDate), ownerLabel: course.ownerLabel, detailBody: course.detailBody,
                               displayOrder: course.displayOrder,
                               intakeOpen: course.intakeOpen,
                             }}
@@ -235,6 +236,7 @@ export default async function AdminCoursesPage({ searchParams }: CoursesPageProp
                                 gradeTitle: course.gradeTitle,
                                 scheduleText: course.scheduleText,
                                 startDate: "",
+                                endDate: "", ownerLabel: course.ownerLabel, detailBody: course.detailBody,
                                 displayOrder: list.total + 1,
                                 intakeOpen: false,
                               }}
@@ -285,6 +287,7 @@ export default async function AdminCoursesPage({ searchParams }: CoursesPageProp
             gradeTitle: "",
             scheduleText: "",
             startDate: "",
+            endDate: "", ownerLabel: "문해와 사유", detailBody: null,
             displayOrder: list.total + 1,
             intakeOpen: true,
           }}

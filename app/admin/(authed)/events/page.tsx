@@ -67,6 +67,7 @@ export default async function AdminEventsPage({ searchParams }: EventsPageProps)
     startsAt: "",
     venue: null,
     speaker: null,
+    detailBody: null, noticeBody: null, displayOrder: 0,
     statusOptionId: statusOptions[0]?.id ?? "",
   };
 
@@ -130,6 +131,7 @@ export default async function AdminEventsPage({ searchParams }: EventsPageProps)
                 <th scope="col" className={ADMIN_TH_CLASS}>
                   개최 일시
                 </th>
+                <th scope="col" className={ADMIN_TH_CLASS}>노출 순서</th>
                 <th scope="col" className={ADMIN_TH_CLASS}>
                   예약 건수
                 </th>
@@ -149,7 +151,7 @@ export default async function AdminEventsPage({ searchParams }: EventsPageProps)
             </thead>
             <tbody>
               {events.length === 0 ? (
-                <AdminEmptyRow colSpan={9} label="등록된 설명회가 없습니다." />
+                <AdminEmptyRow colSpan={10} label="등록된 설명회가 없습니다." />
               ) : (
                 events.map((event) => {
                   const total = totalsById.get(event.id);
@@ -185,6 +187,7 @@ export default async function AdminEventsPage({ searchParams }: EventsPageProps)
                       <td className={ADMIN_TD_CLASS}>
                         {event.startsAt ? formatDateTime(event.startsAt) : "-"}
                       </td>
+                      <td className={ADMIN_TD_CLASS}>{event.displayOrder}</td>
                       <td className={ADMIN_TD_CLASS}>
                         <Link
                           href={`/admin/applications?kind=event&eventId=${event.id}`}
@@ -220,6 +223,7 @@ export default async function AdminEventsPage({ searchParams }: EventsPageProps)
                                 title: event.title,
                                 venue: event.venue,
                                 speaker: event.speaker,
+                                detailBody: event.detailBody, noticeBody: event.noticeBody, displayOrder: event.displayOrder,
                                 statusOptionId: statusOptions.find((option) => option.isClosed)?.id ?? createDefaults.statusOptionId,
                               }}
                             />

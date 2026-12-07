@@ -292,6 +292,9 @@ async function main(): Promise<void> {
       gradeTitle: course.gradeTitle,
       scheduleText: course.scheduleText,
       startDate: new Date(course.startDate),
+      endDate: new Date("2027-03-29T00:00:00.000Z"),
+      ownerLabel: "문해와 사유",
+      detailBody: "◆ 수업 내용을 확인해 주세요.\n■ 준비물은 별도로 안내합니다.",
       displayOrder: course.displayOrder,
       intakeStatus: course.intakeOpen ? ("OPEN" as const) : ("CLOSED" as const),
     };
@@ -323,6 +326,9 @@ async function main(): Promise<void> {
       startsAt: new Date(event.startsAt),
       venue: event.venue,
       speaker: event.speaker,
+      detailBody: "◆ 설명회 상세 내용 예시\n■ 질문을 받습니다.",
+      noticeBody: "★ 시작 10분 전까지 입장해 주세요.",
+      displayOrder: event.id === "seed-event-01" ? 1 : 10,
       statusOptionId: event.statusOptionId,
     };
     await db.event.upsert({
@@ -345,6 +351,7 @@ async function main(): Promise<void> {
       name: instructor.name,
       profileCode: instructor.profileCode,
       bio: instructor.bio,
+      position: "문해와 사유 강사",
       // AD-015 로 붙인 사진은 떼어낸다. seed 는 "늘 같은 상태"를 만들어야 하는데,
       // 사진이 남아 있으면 강사 카드가 로고 대체(ASM-080) 대신 그 사진을 보여 줘서
       // PG-005 시각 회귀 기준 이미지와 달라진다. 비밀번호를 다시 맞추는 것과 같은 이유다.

@@ -92,6 +92,7 @@ export function InstructorCreateForm({
             required
             errors={fieldErrors.profileCode}
           />
+          <AdminTextField name="position" label="직책" autoComplete="off" errors={fieldErrors.position} />
           <InstructorPhotoField choices={photoChoices} />
           <div className="sm:col-span-2 lg:col-span-3">
             <AdminTextArea
@@ -112,6 +113,7 @@ export function InstructorEditForm({
   name,
   profileCode,
   bio,
+  position,
   photoMediaId,
   photoChoices,
 }: {
@@ -119,6 +121,7 @@ export function InstructorEditForm({
   name: string;
   profileCode: string;
   bio: string | null;
+  position: string | null;
   photoMediaId: string | null;
   photoChoices: readonly MediaChoice[];
 }) {
@@ -148,6 +151,7 @@ export function InstructorEditForm({
               required
               errors={fieldErrors.profileCode}
             />
+          <AdminTextField name="position" label="직책" defaultValue={position ?? ""} autoComplete="off" errors={fieldErrors.position} />
             <InstructorPhotoField choices={photoChoices} initialId={photoMediaId} />
             <div className="sm:col-span-2 lg:col-span-3">
               <AdminTextArea

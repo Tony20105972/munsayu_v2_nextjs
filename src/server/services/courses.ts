@@ -18,6 +18,9 @@ export type PublicCourse = {
   gradeTitle: string | null;
   scheduleText: string | null;
   startDate: string | null;
+  endDate: string | null;
+  ownerLabel: string | null;
+  detailBody: string | null;
   intakeOpen: boolean;
 };
 
@@ -40,6 +43,9 @@ export async function listPublicCourses(options: {
     gradeTitle: course.gradeTitle,
     scheduleText: course.scheduleText,
     startDate: course.startDate?.toISOString() ?? null,
+    endDate: course.endDate?.toISOString() ?? null,
+    ownerLabel: course.ownerLabel,
+    detailBody: course.detailBody,
     intakeOpen: course.intakeStatus === "OPEN",
   }));
 }
@@ -88,6 +94,9 @@ export async function listAdminCourses(
       gradeTitle: course.gradeTitle,
       scheduleText: course.scheduleText,
       startDate: course.startDate?.toISOString() ?? null,
+      endDate: course.endDate?.toISOString() ?? null,
+      ownerLabel: course.ownerLabel,
+      detailBody: course.detailBody,
       intakeOpen: course.intakeStatus === "OPEN",
       displayOrder: course.displayOrder,
       applicationCount: course._count.applications,
@@ -124,6 +133,9 @@ export async function createCourse(input: CourseUpsertInput): Promise<Course> {
       gradeTitle: input.gradeTitle,
       scheduleText: input.scheduleText,
       startDate: input.startDate,
+      endDate: input.endDate,
+      ownerLabel: input.ownerLabel,
+      detailBody: input.detailBody,
       displayOrder: input.displayOrder,
       intakeStatus: input.intakeOpen ? "OPEN" : "CLOSED",
       publicationStatus: "PUBLISHED",
@@ -151,6 +163,9 @@ export async function updateCourse(
       gradeTitle: input.gradeTitle,
       scheduleText: input.scheduleText,
       startDate: input.startDate,
+      endDate: input.endDate,
+      ownerLabel: input.ownerLabel,
+      detailBody: input.detailBody,
       displayOrder: input.displayOrder,
       intakeStatus: input.intakeOpen ? "OPEN" : "CLOSED",
       publicationStatus: "PUBLISHED",

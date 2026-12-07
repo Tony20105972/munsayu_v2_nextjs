@@ -96,6 +96,9 @@ export default async function AdminEventDetailPage({ params }: EventDetailPagePr
             startsAt: event.startsAt ? toDateTimeLocalValue(event.startsAt) : "",
             venue: event.venue,
             speaker: event.speaker,
+            detailBody: event.detailBody,
+            noticeBody: event.noticeBody,
+            displayOrder: event.displayOrder,
             statusOptionId,
           }}
           campusOptions={campuses.map((campus) => ({

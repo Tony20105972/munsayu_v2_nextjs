@@ -132,6 +132,10 @@ src/server/{services,adapters,auth,lib}/  db.ts         prisma/{schema.prisma,mi
 tests/{unit,integration,e2e,visual}/      docs/{contracts,decisions,reports,evidence,legacy,photo}/
 ```
 
+- P8-동일화 PR-B: 강사 직책, 강좌 운영기간·담당·상세, 설명회 상세·안내·노출 순서를 추가했다. 공개 설명회는 지점별 묶음 대신 한 목록이다.
+- 신규 ASM-103·104, ASM-044 해소 및 ASM-071 대체 기록은 `docs/reports/open-questions.md`에 있다.
+- 마이그레이션 `20261207090000_p8_parity_fields`는 선택 칼럼만 더하며 기존 행을 바꾸지 않는다.
+
 ## 6. 자주 쓰는 명령
 
 | 목적 | 명령 |

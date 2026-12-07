@@ -9,13 +9,12 @@ import { listInstructors } from "@/server/services/instructors";
 import { getRetentionSetting } from "@/server/services/privacy";
 import type { FacilityCampusKey } from "@/lib/contracts";
 import type { FacilityPhotoView, HomeBannerView } from "@/lib/images";
-import type { Campus } from "@/lib/site-config";
+import { CAMPUSES, CONSULT_CENTER_LINE, type Campus } from "@/lib/site-config";
 import {
   groupCoursesByGrade,
-  groupEventsByCampus,
   selectInstructorsByTeamKeyword,
   type CourseGroupView,
-  type EventGroupView,
+  toEventCardView, type EventCardView,
   type InstructorCardView,
 } from "@/lib/view-models";
 
@@ -47,14 +46,13 @@ export async function loadTimetable(
   return groupCoursesByGrade(await listPublicCourses({ campusId }));
 }
 
-/** PG-010 설명회 목록. 지점 순서대로 묶고 지점 없는 설명회는 마지막에 모은다. */
-export async function loadEventGroups(): Promise<EventGroupView[]> {
-  const [campuses, events] = await Promise.all([listCampuses(), listPublicEvents({})]);
-
-  return groupEventsByCampus(
-    events,
-    campuses.map((campus) => campus.name),
-  );
+/** PG-010 설명회 목록. 지점 구분 없이 관리자가 정한 노출 순서를 유지한다. */
+export async function loadEventGroups(): Promise<EventCardView[]> {
+  return (await listPublicEvents({})).map((event) => {
+    const view = toEventCardView(event);
+    const campus = CAMPUSES.find((item) => item.name === event.campusName);
+    return { ...view, contactLine: campus ? `문의 : ${campus.phone}` : CONSULT_CENTER_LINE };
+  });
 }
 
 /**
