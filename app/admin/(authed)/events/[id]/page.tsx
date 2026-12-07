@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { EventDeleteButton, EventEditForm } from "@/components/admin/events-panels";
+import { ApplicationImport } from "@/components/admin/application-import";
 import { AdminPageHeading, AdminPanel } from "@/components/admin/ui";
 import { formatDateTime, toDateTimeLocalValue } from "@/lib/view-models";
 import { getEventReservationTotals } from "@/server/services/applications-admin";
@@ -47,7 +48,7 @@ export default async function AdminEventDetailPage({ params }: EventDetailPagePr
         >
           목록으로
         </Link>
-        <EventDeleteButton eventId={event.id} title={event.title} />
+        <EventDeleteButton eventId={event.id} title={event.title} reservationCount={totals.reservationCount} />
       </AdminPageHeading>
 
       <AdminPanel
@@ -84,6 +85,7 @@ export default async function AdminEventDetailPage({ params }: EventDetailPagePr
             이 설명회의 예약자 목록 보기 (이름·연락처는 가린 값)
           </Link>
         </p>
+        <ApplicationImport kind="event" targetId={event.id} />
       </AdminPanel>
 
       <AdminPanel title="설명회 수정" headingId="event-edit">

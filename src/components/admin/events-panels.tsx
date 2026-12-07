@@ -206,9 +206,11 @@ export function EventStatusForm({
 export function EventDeleteButton({
   eventId,
   title,
+  reservationCount = 0,
 }: {
   eventId: string;
   title: string;
+  reservationCount?: number;
 }) {
   return (
     <AdminConfirmButton
@@ -217,15 +219,14 @@ export function EventDeleteButton({
       buttonLabel="삭제"
       dialogTitle="설명회를 삭제하시겠습니까?"
       confirmLabel="삭제하기"
+      requiresConfirmation={reservationCount > 0}
+      confirmationLabel="예약도 함께 삭제되는 것을 확인했습니다."
       dialogBody={
         <>
           <p>
             <strong className="font-bold text-ink">{title}</strong> 을 지웁니다.
           </p>
-          <p>
-            예약이 한 건이라도 있으면 삭제되지 않습니다. 그때는 상태를 「접수마감」으로
-            바꿔 주세요.
-          </p>
+          {reservationCount > 0 ? <><p>신청 {reservationCount}건도 함께 삭제됩니다. 되돌릴 수 없습니다.</p><a href={`/api/admin/applications/export?kind=event&eventId=${eventId}`} className="inline-flex rounded border border-line bg-canvas px-2 py-1 font-bold text-brand hover:bg-line/40">먼저 엑셀로 받기</a></> : <p>예약 기록이 없으므로 지울 수 있습니다. 되돌릴 수 없습니다.</p>}
         </>
       }
     />

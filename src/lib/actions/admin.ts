@@ -44,6 +44,7 @@ import {
   createCourse,
   createCourseDraft,
   deleteCourse,
+  saveCourseOrder,
   setCourseIntake,
   updateCourse,
   updateCourseDraft,
@@ -54,6 +55,7 @@ import {
   createEventDraft,
   createEventStatusOption,
   deleteEvent,
+  saveEventOrder,
   updateEvent,
   updateEventDraft,
 } from "@/server/services/events";
@@ -77,6 +79,7 @@ import {
   setPurgeEligibility,
   updateRetentionSetting,
 } from "@/server/services/privacy";
+import { commitApplicationImport, previewApplicationImport, type ImportPreview } from "@/server/services/application-import";
 
 /**
  * 관리자 화면(AD-002~AD-008, AD-013)의 Server Action.
@@ -279,17 +282,36 @@ export async function updateEventAction(formData: FormData): Promise<ActionResul
 
 export async function deleteEventAction(formData: FormData): Promise<ActionResult> {
   try {
-    await requireAdminFromCookies();
+    const admin = await requireAdminFromCookies();
     const eventId = cuidLikeIdSchema.safeParse(formData.get("eventId"));
     if (!eventId.success) return failure("설명회를 찾을 수 없습니다.");
 
-    await deleteEvent(eventId.data);
+    await deleteEvent(eventId.data, admin.id, formData.get("deleteConfirmed") === "true");
     revalidateAdmin("/admin/events", "/admin", "/sub/Presentation");
     revalidatePath("/", "layout");
     return success();
   } catch (error) {
     return toFailure(error);
   }
+}
+
+function orderedIds(formData: FormData): string[] | null {
+  try {
+    const values: unknown = JSON.parse(String(formData.get("orderIds") ?? ""));
+    if (!Array.isArray(values) || values.length === 0 || values.some((value) => !cuidLikeIdSchema.safeParse(value).success)) return null;
+    return values as string[];
+  } catch { return null; }
+}
+
+export async function saveEventOrderAction(formData: FormData): Promise<ActionResult> {
+  try {
+    await requireAdminFromCookies();
+    const ids = orderedIds(formData);
+    if (!ids) return failure("설명회 순서가 올바르지 않습니다.");
+    await saveEventOrder(ids);
+    revalidateAdmin("/admin/events", "/sub/Presentation"); revalidatePath("/", "layout");
+    return success();
+  } catch (error) { return toFailure(error); }
 }
 
 /** AD-004 상태 변경. 관리자 수동 전환만 있고 자동 전환은 없다. (BZ-001, Q-ADM-05) */
@@ -509,17 +531,42 @@ export async function updateCourseAction(formData: FormData): Promise<ActionResu
 
 export async function deleteCourseAction(formData: FormData): Promise<ActionResult> {
   try {
-    await requireAdminFromCookies();
+    const admin = await requireAdminFromCookies();
     const courseId = cuidLikeIdSchema.safeParse(formData.get("courseId"));
     if (!courseId.success) return failure("강좌를 찾을 수 없습니다.");
 
-    await deleteCourse(courseId.data);
+    await deleteCourse(courseId.data, admin.id, formData.get("deleteConfirmed") === "true");
     revalidateAdmin("/admin/courses", "/admin", "/sub/schedule.n", "/sub/schedule.g");
     revalidatePath("/", "layout");
     return success();
   } catch (error) {
     return toFailure(error);
   }
+}
+
+export async function saveCourseOrderAction(formData: FormData): Promise<ActionResult> {
+  try {
+    await requireAdminFromCookies();
+    const ids = orderedIds(formData);
+    if (!ids) return failure("강좌 순서가 올바르지 않습니다.");
+    await saveCourseOrder(ids);
+    revalidateAdmin("/admin/courses", "/sub/schedule.n", "/sub/schedule.g"); revalidatePath("/", "layout");
+    return success();
+  } catch (error) { return toFailure(error); }
+}
+
+/** 파일은 요청 메모리에서만 읽고 저장하지 않는다. 가져오기는 문자·알림을 보내지 않는다. */
+export async function importApplicationsAction(formData: FormData): Promise<ActionResult<ImportPreview>> {
+  try {
+    await requireAdminFromCookies();
+    const kind = formData.get("kind");
+    const targetId = cuidLikeIdSchema.safeParse(formData.get("targetId"));
+    const file = formData.get("file");
+    if ((kind !== "course" && kind !== "event") || !targetId.success || !(file instanceof File)) return failure("가져오기 요청이 올바르지 않습니다.");
+    const data = formData.get("mode") === "commit" ? await commitApplicationImport(file, kind, targetId.data) : await previewApplicationImport(file, kind, targetId.data);
+    revalidateAdmin("/admin/applications", `/admin/applications/${kind}/${targetId.data}`);
+    return success(data);
+  } catch (error) { return toFailure(error); }
 }
 
 /** BZ-001 접수중/접수마감은 관리자가 직접 바꾼다. 정원 자동 마감은 없다. (Q-ADM-05) */

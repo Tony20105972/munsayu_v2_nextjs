@@ -8,6 +8,7 @@ import type {
 } from "@/lib/contracts";
 import { db } from "@/server/db";
 import { conflict, notFound, validationFailed } from "@/server/errors";
+import { summarizeFilter, writeAuditLog } from "@/server/services/audit";
 
 export type PublicEvent = {
   id: string;
@@ -192,19 +193,19 @@ export async function updateEventDraft(eventId: string, input: EventDraftInput):
   return db.event.update({ where: { id: eventId }, data: { campusId: input.campusId, managementCode: input.managementCode || `DRAFT-${eventId}`, title: input.title, startsAt: input.startsAt ?? new Date(0), venue: input.venue, speaker: input.speaker, detailBody: input.detailBody, noticeBody: input.noticeBody, displayOrder: input.displayOrder, statusOptionId: status!, publicationStatus: "DRAFT" } });
 }
 
-/** 예약 기록이 있는 설명회는 지우지 않는다. */
-export async function deleteEvent(eventId: string): Promise<void> {
+/** 예약 기록도 명시 재확인 뒤 같은 트랜잭션에서 지운다. 감사기록에는 건수만 남긴다. */
+export async function deleteEvent(eventId: string, actorUserId: string, deleteConfirmed: boolean): Promise<void> {
   const event = await db.event.findUnique({
     where: { id: eventId },
     select: { _count: { select: { reservations: true } } },
   });
   if (!event) throw notFound();
-  if (event._count.reservations > 0) {
-    throw conflict(
-      "예약 기록이 있는 설명회는 삭제할 수 없습니다. 접수마감으로 바꿔 주세요.",
-    );
-  }
-  await db.event.delete({ where: { id: eventId } });
+  if (!deleteConfirmed) throw conflict("예약 삭제를 확인한 뒤 삭제할 수 있습니다.");
+  await db.$transaction(async (tx) => {
+    const deleted = await tx.eventReservation.deleteMany({ where: { eventId } });
+    await tx.event.delete({ where: { id: eventId } });
+    await writeAuditLog({ actorUserId, action: "PII_PURGE", resourceType: "EventCascadeDelete", resourceId: eventId, filterSummary: summarizeFilter({ reservationDelete: true }, deleted.count) }, tx);
+  });
 }
 
 /** AD-004 상태 변경은 관리자 수동 전환만 있다. 정원·인원에 따른 자동 전환은 없다. (ASM-001) */
@@ -220,4 +221,11 @@ export async function changeEventStatus(input: EventStatusChangeInput): Promise<
     where: { id: input.eventId },
     data: { statusOptionId: input.statusOptionId },
   });
+}
+
+/** 설명회 공개 노출 순서만 일괄 갱신한다. */
+export async function saveEventOrder(eventIds: string[]): Promise<void> {
+  const count = await db.event.count({ where: { id: { in: eventIds } } });
+  if (count !== eventIds.length || new Set(eventIds).size !== eventIds.length) throw validationFailed({ orderIds: ["설명회 순서 목록이 올바르지 않습니다."] });
+  await db.$transaction(eventIds.map((id, index) => db.event.update({ where: { id }, data: { displayOrder: index + 1 } })));
 }

@@ -8,6 +8,7 @@ import type {
 } from "@/lib/contracts";
 import { db } from "@/server/db";
 import { conflict, notFound, validationFailed } from "@/server/errors";
+import { summarizeFilter, writeAuditLog } from "@/server/services/audit";
 
 export type PublicCourse = {
   id: string;
@@ -183,19 +184,19 @@ export async function updateCourseDraft(courseId: string, input: CourseDraftInpu
   return db.course.update({ where: { id: courseId }, data: { ...draft, campusId, publicationStatus: "DRAFT", intakeStatus: intakeOpen ? "OPEN" : "CLOSED" } });
 }
 
-/** 신청 기록이 있는 강좌는 지우지 않는다. 기록을 함께 잃지 않기 위한 제한이다. */
-export async function deleteCourse(courseId: string): Promise<void> {
+/** 신청 기록도 명시 재확인 뒤 같은 트랜잭션에서 지운다. 감사기록에는 건수만 남긴다. */
+export async function deleteCourse(courseId: string, actorUserId: string, deleteConfirmed: boolean): Promise<void> {
   const course = await db.course.findUnique({
     where: { id: courseId },
     select: { _count: { select: { applications: true } } },
   });
   if (!course) throw notFound();
-  if (course._count.applications > 0) {
-    throw conflict(
-      "신청 기록이 있는 강좌는 삭제할 수 없습니다. 접수마감으로 바꿔 주세요.",
-    );
-  }
-  await db.course.delete({ where: { id: courseId } });
+  if (!deleteConfirmed) throw conflict("신청 삭제를 확인한 뒤 삭제할 수 있습니다.");
+  await db.$transaction(async (tx) => {
+    const deleted = await tx.courseApplication.deleteMany({ where: { courseId } });
+    await tx.course.delete({ where: { id: courseId } });
+    await writeAuditLog({ actorUserId, action: "PII_PURGE", resourceType: "CourseCascadeDelete", resourceId: courseId, filterSummary: summarizeFilter({ applicationDelete: true }, deleted.count) }, tx);
+  });
 }
 
 /** BZ-001 강좌 접수 상태는 관리자가 직접 바꾼다. 자동 전환은 없다. (Q-ADM-05) */
@@ -210,6 +211,15 @@ export async function setCourseIntake(input: CourseIntakeChangeInput): Promise<C
     where: { id: input.courseId },
     data: { intakeStatus: input.intakeOpen ? "OPEN" : "CLOSED" },
   });
+}
+
+/** 같은 지점·학년 묶음 안에서만 공개 시간표 순서를 바꾼다. */
+export async function saveCourseOrder(courseIds: string[]): Promise<void> {
+  const rows = await db.course.findMany({ where: { id: { in: courseIds } }, select: { id: true, campusId: true, gradeTitle: true } });
+  if (rows.length !== courseIds.length || new Set(courseIds).size !== courseIds.length) throw validationFailed({ orderIds: ["강좌 순서 목록이 올바르지 않습니다."] });
+  const groups = new Set(rows.map((row) => `${row.campusId}\u0000${row.gradeTitle ?? ""}`));
+  if (groups.size !== 1) throw validationFailed({ orderIds: ["같은 지점·학년 묶음 안에서만 순서를 바꿀 수 있습니다."] });
+  await db.$transaction(courseIds.map((id, index) => db.course.update({ where: { id }, data: { displayOrder: index + 1 } })));
 }
 
 export async function listCampuses(): Promise<{ id: string; name: string }[]> {
