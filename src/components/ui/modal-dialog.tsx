@@ -10,6 +10,7 @@ type ModalDialogProps = {
   titleId: string;
   /** 공개 화면: 모바일은 화면을 꽉 채운 시트로 표시한다. */
   mobileSheet?: boolean;
+  panelClassName?: string;
   children: ReactNode;
 };
 
@@ -32,13 +33,17 @@ export function ModalDialog({
   onClose,
   titleId,
   mobileSheet = false,
+  panelClassName,
   children,
 }: ModalDialogProps) {
   const panelRef = useRef<HTMLDivElement>(null);
   const previouslyFocusedRef = useRef<HTMLElement | null>(null);
   const [mounted, setMounted] = useState(false);
 
+  // `document.body`가 없는 서버 렌더에서는 포털을 못 그린다. 서버·첫 클라이언트 렌더를
+  // null로 맞춰 하이드레이션 불일치를 피하고, 마운트 뒤에만 포털로 전환한다.
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setMounted(true);
   }, []);
 
@@ -132,9 +137,9 @@ export function ModalDialog({
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className={mobileSheet
+        className={`${mobileSheet
           ? "relative flex h-[100dvh] w-full flex-col overflow-hidden bg-surface shadow-xl sm:h-auto sm:max-h-[calc(100dvh-2rem)] sm:max-w-xl sm:rounded-xl"
-          : "relative my-8 w-full max-w-xl rounded-xl bg-surface shadow-xl"}
+          : "relative my-8 w-full max-w-xl rounded-xl bg-surface shadow-xl"} ${panelClassName ?? ""}`}
       >
         <button
           type="button"

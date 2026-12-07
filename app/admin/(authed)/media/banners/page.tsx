@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { MediaPreview } from "@/components/admin/media-preview";
 import {
   HomeBannerDeleteButton,
   HomeBannerForm,
@@ -56,12 +56,15 @@ export default async function AdminHomeBannersPage() {
                 className="rounded-lg border border-line bg-canvas p-4"
               >
                 <div className="flex flex-wrap items-start gap-4">
-                  {banner.mediaUrl ? (
-                    <Image
+                  {banner.mediaUrl && banner.mediaFilename !== null && banner.mediaWidth !== null && banner.mediaHeight !== null ? (
+                    <MediaPreview
                       src={banner.mediaUrl}
                       alt={banner.mediaAlt ?? ""}
-                      width={160}
-                      height={90}
+                      filename={banner.mediaFilename}
+                      width={banner.mediaWidth}
+                      height={banner.mediaHeight}
+                      thumbnailWidth={160}
+                      thumbnailHeight={90}
                       className="h-24 w-40 rounded-md object-cover"
                     />
                   ) : (

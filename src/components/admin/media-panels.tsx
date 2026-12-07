@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
@@ -20,6 +19,7 @@ import {
   AdminInlineForm,
 } from "@/components/admin/forms";
 import { uploadImageToLibrary } from "@/components/admin/media-upload";
+import { MediaPreview } from "@/components/admin/media-preview";
 import {
   ADMIN_TABLE_CLASS,
   ADMIN_TD_CLASS,
@@ -535,11 +535,14 @@ export function MediaLibraryTable({
                     </label>
                   </td>
                   <td className={ADMIN_TD_CLASS}>
-                    <Image
+                    <MediaPreview
                       src={media.url}
                       alt={media.alt}
-                      width={96}
-                      height={72}
+                      filename={media.filename}
+                      width={media.width}
+                      height={media.height}
+                      thumbnailWidth={96}
+                      thumbnailHeight={72}
                       className="h-18 w-24 rounded-md object-cover"
                     />
                   </td>
