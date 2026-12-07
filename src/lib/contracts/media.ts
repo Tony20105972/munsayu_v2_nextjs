@@ -222,7 +222,7 @@ export function describeMediaDeleteResult(result: MediaDeleteResult): string {
 /** 사진이 쓰이고 있는 자리 한 곳. 삭제를 막을 때 그대로 보여 준다. */
 export type MediaUsagePlace = {
   /** 화면 묶음. 관리자 화면 이름과 같은 말을 쓴다. */
-  area: "강사 사진" | "메인 배너" | "시설안내 사진" | "공지 본문";
+  area: "강사 사진" | "메인 배너" | "시설안내 사진" | "공지 본문" | "설명회 포스터";
   /** 그 자리의 이름(강사 성명·배너 제목·지점 이름·공지 제목). */
   label: string;
   /** 관리자 화면 주소. 바로 가서 뺄 수 있게 한다. */

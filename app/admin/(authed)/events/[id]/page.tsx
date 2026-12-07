@@ -7,6 +7,7 @@ import { formatDateTime, toDateTimeLocalValue } from "@/lib/view-models";
 import { getEventReservationTotals } from "@/server/services/applications-admin";
 import { listCampuses } from "@/server/services/courses";
 import { listAdminEvents, listEventStatusOptions } from "@/server/services/events";
+import { listMediaOptions } from "@/server/services/media";
 
 /**
  * AD-003 설명회 수정 / AD-005 설명회별 집계.
@@ -20,10 +21,11 @@ type EventDetailPageProps = {
 
 export default async function AdminEventDetailPage({ params }: EventDetailPageProps) {
   const { id } = await params;
-  const [events, campuses, statusOptions] = await Promise.all([
+  const [events, campuses, statusOptions, photoChoices] = await Promise.all([
     listAdminEvents({}),
     listCampuses(),
     listEventStatusOptions(),
+    listMediaOptions(),
   ]);
 
   const event = events.find((candidate) => candidate.id === id);
@@ -90,8 +92,10 @@ export default async function AdminEventDetailPage({ params }: EventDetailPagePr
 
       <AdminPanel title="설명회 수정" headingId="event-edit">
         <EventEditForm
+          photoChoices={photoChoices}
           defaults={{
             eventId: event.id,
+            posterMediaId: event.posterMediaId,
             campusId: event.campusId,
             managementCode: event.managementCode,
             title: event.title,

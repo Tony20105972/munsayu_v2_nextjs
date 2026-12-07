@@ -227,7 +227,7 @@ export async function findMediaUsages(
 
   const ids = assets.map((asset) => asset.id);
 
-  const [instructors, banners, facilityPhotos, notices] = await Promise.all([
+  const [instructors, banners, facilityPhotos, notices, events] = await Promise.all([
     db.instructor.findMany({
       where: { photoMediaId: { in: ids } },
       select: { name: true, photoMediaId: true },
@@ -244,6 +244,7 @@ export async function findMediaUsages(
       where: { OR: assets.map((asset) => ({ body: { contains: asset.url } })) },
       select: { id: true, title: true, body: true },
     }),
+    db.event.findMany({ where: { posterMediaId: { in: ids } }, select: { posterMediaId: true, title: true, id: true } }),
   ]);
 
   function add(mediaId: string | null, place: MediaUsagePlace): void {
@@ -258,6 +259,7 @@ export async function findMediaUsages(
       adminHref: "/admin/instructors",
     });
   }
+  for (const event of events) add(event.posterMediaId, { area: "설명회 포스터", label: event.title, adminHref: `/admin/events/${event.id}` });
   for (const banner of banners) {
     add(banner.mediaId, {
       area: "메인 배너",

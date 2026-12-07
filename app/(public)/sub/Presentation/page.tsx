@@ -1,8 +1,11 @@
 import { Suspense } from "react";
 import { EventList } from "@/components/public/event-list";
 import { LoadingBlock } from "@/components/ui/loading-block";
-import { PageBanner } from "@/components/ui/page-banner";
-import { loadEventGroups, loadRetentionPolicies } from "@/lib/data/public-content";
+import {
+  loadEventGroups,
+  loadEventSpeakerLinks,
+  loadRetentionPolicies,
+} from "@/lib/data/public-content";
 import { buildPageMetadata, pageTitle } from "@/lib/metadata";
 
 /**
@@ -22,34 +25,22 @@ export const metadata = buildPageMetadata({
 });
 
 async function EventGroups() {
-  const [groups, retention] = await Promise.all([
+  const [groups, speakerLinks, retention] = await Promise.all([
     loadEventGroups(),
+    loadEventSpeakerLinks(),
     loadRetentionPolicies(),
   ]);
-  return <EventList groups={groups} retentionPolicy={retention.event} />;
+  return (
+    <EventList groups={groups} speakerLinks={speakerLinks} retentionPolicy={retention.event} />
+  );
 }
 
 export default function PresentationPage() {
   return (
-    <>
-      <PageBanner
-        title="현장설명회 예약"
-        description="문사유 아카데미의 명쾌한 분석과 입시 전략, 현장에서 직접 확인하세요."
-      />
-      <section className="bg-canvas">
-        <div className="mx-auto max-w-5xl px-4 pt-14 text-center">
-          <h2 className="text-xl font-bold tracking-tight sm:text-2xl">
-            설명회 일정 확인 및 예약
-          </h2>
-          <p className="mt-4 text-sm leading-relaxed text-muted">
-            좌석이 한정되어 있으니 참석을 원하시는 지점의 설명회를 선택해 조기 예약해
-            주시기 바랍니다.
-          </p>
-        </div>
-        <Suspense fallback={<LoadingBlock label="설명회 일정을 불러오고 있습니다." />}>
-          <EventGroups />
-        </Suspense>
-      </section>
-    </>
+    <section className="bg-canvas">
+      <Suspense fallback={<LoadingBlock label="설명회 일정을 불러오고 있습니다." />}>
+        <EventGroups />
+      </Suspense>
+    </section>
   );
 }

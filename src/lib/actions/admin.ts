@@ -240,6 +240,7 @@ function eventUpsertInput(formData: FormData): Record<string, unknown> {
   return {
     ...raw,
     campusId: raw.campusId ?? null,
+    posterMediaId: raw.posterMediaId || null,
     venue: raw.venue ?? null,
     speaker: raw.speaker ?? null,
     detailBody: raw.detailBody ?? null,

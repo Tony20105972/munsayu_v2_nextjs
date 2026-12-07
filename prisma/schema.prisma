@@ -263,6 +263,9 @@ model Event {
   campusId String?
   campus   Campus? @relation(fields: [campusId], references: [id])
 
+  posterMediaId String?
+  posterMedia MediaAsset? @relation("EventPoster", fields: [posterMediaId], references: [id], onDelete: Restrict)
+
   /// 자동 생성하되 관리자가 고칠 수 있다. (ASM-005)
   managementCode String @unique
 
@@ -670,6 +673,7 @@ model MediaAsset {
   hiddenByUserId String?
 
   instructorPhotos Instructor[]    @relation("InstructorPhoto")
+  eventPosters     Event[]         @relation("EventPoster")
   homeBanners      HomeBanner[]
   facilityPhotos   FacilityPhoto[]
 

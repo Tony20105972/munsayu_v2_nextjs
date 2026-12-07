@@ -1,0 +1,6 @@
+ALTER TABLE "Event" ADD COLUMN "posterMediaId" TEXT;
+
+ALTER TABLE "Event"
+ADD CONSTRAINT "Event_posterMediaId_fkey"
+FOREIGN KEY ("posterMediaId") REFERENCES "MediaAsset"("id")
+ON DELETE RESTRICT ON UPDATE CASCADE;

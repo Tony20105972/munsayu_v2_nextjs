@@ -75,6 +75,20 @@ export async function loadEventGroups(): Promise<EventCardView[]> {
   });
 }
 
+/** 설명회 연사 이름 → 소속 팀 소개 페이지. 대치·분당 강사진을 모두 합친다. */
+export async function loadEventSpeakerLinks(): Promise<
+  readonly { name: string; href: string }[]
+> {
+  const [daechi, bundang] = await Promise.all([
+    loadInstructors(),
+    loadBundangInstructors(),
+  ]);
+  return [
+    ...daechi.map((instructor) => ({ name: instructor.name, href: "/sub/abouttch1" })),
+    ...bundang.map((instructor) => ({ name: instructor.name, href: "/sub/abouttch2" })),
+  ];
+}
+
 /**
  * PG-001 메인 배너. 관리자가 등록한 슬라이드를 순서대로 돌려준다. (AD-015)
  * 등록된 배너가 없거나 DB 를 읽지 못하면 코드 기본값 3장을 쓴다.
