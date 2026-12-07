@@ -223,6 +223,13 @@ model CourseApplication {
   status      ApplicationStatus @default(PENDING)
   cancelledAt DateTime?
 
+  /// 관리자가 직접 연락했는지 체크한다(관리자 업무 감사 [승인] A항). 값이 없으면(`null`)
+  /// "연락 전"으로 본다. 기존 데이터에는 영향 없는 새 칸이다.
+  contactedAt DateTime?
+
+  /// 연락 메모 한 줄. 파기(`purgedAt`) 시 함께 비운다.
+  contactNote String?
+
   /// 같은 신청서의 재전송만 막는 유일 키. 같은 연락처의 재신청은 허용한다. (ASM-001)
   idempotencyKey String @unique
 
@@ -311,6 +318,13 @@ model EventReservation {
 
   status      ReservationStatus @default(PENDING)
   cancelledAt DateTime?
+
+  /// 관리자가 직접 연락했는지 체크한다(관리자 업무 감사 [승인] A항). 값이 없으면(`null`)
+  /// "연락 전"으로 본다. 기존 데이터에는 영향 없는 새 칸이다.
+  contactedAt DateTime?
+
+  /// 연락 메모 한 줄. 파기(`purgedAt`) 시 함께 비운다.
+  contactNote String?
 
   idempotencyKey String @unique
 
@@ -427,6 +441,14 @@ model ConsultationApplication {
   purgeEligibleAt        DateTime?
   purgedAt               DateTime?
   status                 ConsultationStatus     @default(PENDING)
+
+  /// 관리자가 직접 연락했는지 체크한다(관리자 업무 감사 [승인] A항). 값이 없으면(`null`)
+  /// "연락 전"으로 본다. 기존 데이터에는 영향 없는 새 칸이다.
+  contactedAt DateTime?
+
+  /// 연락 메모 한 줄. 파기(`purgedAt`) 시 함께 비운다.
+  contactNote String?
+
   idempotencyKey         String                 @unique
   createdAt              DateTime               @default(now())
   updatedAt              DateTime               @updatedAt
@@ -481,6 +503,14 @@ model InstructorApplication {
   purgedAt               DateTime?
   /// Label is intentionally a string: the administrator can alter status options.
   status                 String    @default("접수")
+
+  /// 관리자가 직접 연락했는지 체크한다(관리자 업무 감사 [승인] A항). 값이 없으면(`null`)
+  /// "연락 전"으로 본다. 기존 데이터에는 영향 없는 새 칸이다.
+  contactedAt DateTime?
+
+  /// 연락 메모 한 줄. 파기(`purgedAt`) 시 함께 비운다.
+  contactNote String?
+
   idempotencyKey         String    @unique
   createdAt              DateTime  @default(now())
   updatedAt              DateTime  @updatedAt
@@ -514,6 +544,13 @@ model SmsSubscription {
   /// PII 파기 대상 시각. // ASM-009
   purgeEligibleAt DateTime?
   purgedAt        DateTime?
+
+  /// 관리자가 직접 연락했는지 체크한다(관리자 업무 감사 [승인] A항). 값이 없으면(`null`)
+  /// "연락 전"으로 본다. 기존 데이터에는 영향 없는 새 칸이다.
+  contactedAt DateTime?
+
+  /// 연락 메모 한 줄. 파기(`purgedAt`) 시 함께 비운다.
+  contactNote String?
 
   idempotencyKey String @unique
 
