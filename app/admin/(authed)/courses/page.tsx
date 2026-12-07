@@ -19,6 +19,7 @@ import {
 import { adminCourseListSchema } from "@/lib/contracts";
 import { formatCourseStartDate, toDateInputValue } from "@/lib/view-models";
 import { listAdminCourses, listCampuses } from "@/server/services/courses";
+import { listTeams } from "@/server/services/instructors";
 
 /**
  * AD-007 시간표·강좌 관리.
@@ -46,9 +47,10 @@ export default async function AdminCoursesPage({ searchParams }: CoursesPageProp
     ? parsed.data
     : { page: 1, pageSize: 20, campusId: undefined, intakeOpen: undefined };
 
-  const [campuses, list] = await Promise.all([
+  const [campuses, list, instructorTeams] = await Promise.all([
     listCampuses(),
     listAdminCourses({ ...filter, page: 1, pageSize: 9999 }),
+    listTeams(),
   ]);
 
   const campusOptions = campuses.map((campus) => ({
@@ -139,9 +141,32 @@ export default async function AdminCoursesPage({ searchParams }: CoursesPageProp
         title={`강좌 목록 (${list.total}개 중 ${list.items.length}개)`}
         headingId="course-list"
       >
-        <p className="mb-4 text-sm text-muted">지점·학년 묶음을 열어 손잡이를 끌거나 ▲▼로 순서를 바꾼 뒤 저장하세요. 공개 시간표에 바로 반영됩니다.</p>
+        <p className="mb-4 text-sm text-muted">
+          지점·학년 묶음을 열어 손잡이를 끌거나 ▲▼로 순서를 바꾼 뒤 저장하세요. 공개
+          시간표에 바로 반영됩니다.
+        </p>
         <div className="mb-6 space-y-3">
-          {[...courseGroups.entries()].map(([key, courses]) => <details key={key} className="rounded-md border border-line bg-surface p-3" open><summary className="cursor-pointer font-bold text-ink">{key.replace("\u0000", " · ")} ({courses.length})</summary><div className="mt-3"><SortableOrderList action={saveCourseOrderAction} items={courses.map((course) => ({ id: course.id, label: course.title || "(제목 없음)", detail: course.scheduleText ?? undefined }))} /></div></details>)}
+          {[...courseGroups.entries()].map(([key, courses]) => (
+            <details
+              key={key}
+              className="rounded-md border border-line bg-surface p-3"
+              open
+            >
+              <summary className="cursor-pointer font-bold text-ink">
+                {key.replace("\u0000", " · ")} ({courses.length})
+              </summary>
+              <div className="mt-3">
+                <SortableOrderList
+                  action={saveCourseOrderAction}
+                  items={courses.map((course) => ({
+                    id: course.id,
+                    label: course.title || "(제목 없음)",
+                    detail: course.scheduleText ?? undefined,
+                  }))}
+                />
+              </div>
+            </details>
+          ))}
         </div>
         <AdminTableScroll>
           <table className={ADMIN_TABLE_CLASS}>
@@ -193,7 +218,9 @@ export default async function AdminCoursesPage({ searchParams }: CoursesPageProp
                     <th scope="row" className={`${ADMIN_TD_CLASS} font-bold`}>
                       {course.title || "(제목 없음)"}
                       {course.publicationStatus === "DRAFT" ? (
-                        <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-xs font-bold text-amber-900">임시저장</span>
+                        <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-xs font-bold text-amber-900">
+                          임시저장
+                        </span>
                       ) : null}
                     </th>
                     <td className={ADMIN_TD_CLASS}>{course.scheduleText ?? "-"}</td>
@@ -223,6 +250,7 @@ export default async function AdminCoursesPage({ searchParams }: CoursesPageProp
                           <CourseEditForm
                             courseId={course.id}
                             campusOptions={campusOptions}
+                            instructorTeams={instructorTeams}
                             defaults={{
                               campusId: course.campusId ?? "",
                               title: course.title,
@@ -230,16 +258,24 @@ export default async function AdminCoursesPage({ searchParams }: CoursesPageProp
                               gradeTitle: course.gradeTitle,
                               scheduleText: course.scheduleText,
                               startDate: toDateInputValue(course.startDate),
-                              endDate: toDateInputValue(course.endDate), ownerLabel: course.ownerLabel, detailBody: course.detailBody,
+                              endDate: toDateInputValue(course.endDate),
+                              ownerLabel: course.ownerLabel,
+                              detailBody: course.detailBody,
                               displayOrder: course.displayOrder,
                               intakeOpen: course.intakeOpen,
                             }}
                           />
                           <details>
-                            <summary className="cursor-pointer font-bold text-brand">복사해서 새 강좌 만들기</summary>
-                            <p className="my-2 text-muted">기존 내용을 가져옵니다. 개강일은 새로 정하고 접수는 마감 상태로 시작합니다.</p>
+                            <summary className="cursor-pointer font-bold text-brand">
+                              복사해서 새 강좌 만들기
+                            </summary>
+                            <p className="my-2 text-muted">
+                              기존 내용을 가져옵니다. 개강일은 새로 정하고 접수는 마감
+                              상태로 시작합니다.
+                            </p>
                             <CourseCreateForm
                               campusOptions={campusOptions}
+                              instructorTeams={instructorTeams}
                               defaults={{
                                 campusId: course.campusId,
                                 title: course.title,
@@ -247,7 +283,9 @@ export default async function AdminCoursesPage({ searchParams }: CoursesPageProp
                                 gradeTitle: course.gradeTitle,
                                 scheduleText: course.scheduleText,
                                 startDate: "",
-                                endDate: "", ownerLabel: course.ownerLabel, detailBody: course.detailBody,
+                                endDate: "",
+                                ownerLabel: course.ownerLabel,
+                                detailBody: course.detailBody,
                                 displayOrder: list.total + 1,
                                 intakeOpen: false,
                               }}
@@ -291,6 +329,7 @@ export default async function AdminCoursesPage({ searchParams }: CoursesPageProp
       <AdminPanel title="강좌 추가" headingId="course-create">
         <CourseCreateForm
           campusOptions={campusOptions}
+          instructorTeams={instructorTeams}
           defaults={{
             campusId: filter.campusId ?? "",
             title: "",
@@ -298,7 +337,9 @@ export default async function AdminCoursesPage({ searchParams }: CoursesPageProp
             gradeTitle: "",
             scheduleText: "",
             startDate: "",
-            endDate: "", ownerLabel: "문해와 사유", detailBody: null,
+            endDate: "",
+            ownerLabel: "문해와 사유",
+            detailBody: null,
             displayOrder: list.total + 1,
             intakeOpen: true,
           }}

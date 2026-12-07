@@ -1,10 +1,13 @@
 import { Suspense } from "react";
 import { Timetable } from "@/components/public/timetable";
-import { CampusLinkTabs } from "@/components/ui/campus-link-tabs";
 import { LoadingBlock } from "@/components/ui/loading-block";
-import { PageBanner } from "@/components/ui/page-banner";
-import { loadRetentionPolicies, loadTimetable } from "@/lib/data/public-content";
+import {
+  loadRetentionPolicies,
+  loadTimetable,
+  loadTimetableCoursePaths,
+} from "@/lib/data/public-content";
 import { buildPageMetadata, pageTitle } from "@/lib/metadata";
+import { CAMPUSES } from "@/lib/site-config";
 
 /**
  * PG-008 대치본원 시간표 + FM-001 수강 예약.
@@ -19,21 +22,25 @@ export const metadata = buildPageMetadata({
 });
 
 async function DaechiTimetable() {
-  const [groups, retention] = await Promise.all([
+  const [groups, retention, coursePaths] = await Promise.all([
     loadTimetable("대치본원"),
     loadRetentionPolicies(),
+    loadTimetableCoursePaths(),
   ]);
-  return <Timetable groups={groups} retentionPolicy={retention.course} />;
+  return (
+    <Timetable
+      groups={groups}
+      retentionPolicy={retention.course}
+      smsRetentionPolicy={retention.sms}
+      campus={CAMPUSES[0]}
+      coursePaths={[...coursePaths]}
+    />
+  );
 }
 
 export default function DaechiTimetablePage() {
   return (
     <>
-      <PageBanner
-        title="초등 문해력 수강신청 시간표"
-        description="스스로 질문하고 독해하는 힘! 문사유 대치동 프리미엄 초등 커리큘럼을 확인하세요."
-      />
-      <CampusLinkTabs activeCampusId="daechi" label="시간표 지점 선택" />
       <Suspense fallback={<LoadingBlock label="시간표를 불러오고 있습니다." />}>
         <DaechiTimetable />
       </Suspense>

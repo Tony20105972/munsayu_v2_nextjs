@@ -1,162 +1,375 @@
 "use client";
 
-import { useId, useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useId, useMemo, useState } from "react";
 import { CourseReservationDialog } from "@/components/public/course-reservation-dialog";
+import { EventNoticeForm } from "@/components/home/event-notice-form";
+import { ModalDialog } from "@/components/ui/modal-dialog";
+import { CAMPUSES, type Campus } from "@/lib/site-config";
 import type { CourseCardView, CourseGroupView } from "@/lib/view-models";
 
-/**
- * PG-008·PG-009 시간표 목록과 FM-001 예약 모달 연결.
- * 카드 구성(머리글·강좌명·강의시간·개강일·상세보기·수강예약)은
- * docs/evidence/dom/phase1-course.yml, phase1-schedule-g.yml 관찰값이다.
- */
 export function Timetable({
   groups,
   retentionPolicy,
+  smsRetentionPolicy,
+  campus,
+  coursePaths,
 }: {
   groups: readonly CourseGroupView[];
-  /** 관리자 보존 설정의 현재 문구. 신청 모달의 「보유기간」에 그대로 쓴다. (BZ-002) */
   retentionPolicy: string;
+  smsRetentionPolicy: string;
+  campus: Campus;
+  coursePaths: readonly [string, string][];
 }) {
-  const [selectedCourse, setSelectedCourse] = useState<CourseCardView | null>(null);
-
-  if (groups.length === 0) {
-    return (
-      <div className="mx-auto max-w-6xl px-4 py-12">
-        <p className="rounded-xl border border-line bg-surface px-5 py-6 text-sm text-muted">
-          등록된 강좌가 없습니다. 상담센터로 문의해 주세요.
-        </p>
-      </div>
-    );
+  const courses = groups.flatMap((group) => group.courses);
+  const grades = [...new Set(courses.map((course) => course.gradeTitle))];
+  const [grade, setGrade] = useState("전체");
+  const [query, setQuery] = useState("");
+  const [selected, setSelected] = useState<CourseCardView | null>(null);
+  const [reservation, setReservation] = useState(false);
+  const [notice, setNotice] = useState(false);
+  const router = useRouter();
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      const id = new URLSearchParams(window.location.search).get("course");
+      const course = courses.find((item) => item.id === id);
+      if (course) setSelected(course);
+      else if (id) {
+        const path = new Map(coursePaths).get(id);
+        if (path && path !== campus.timetablePath)
+          router.replace(`${path}?course=${encodeURIComponent(id)}`);
+      }
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [campus.timetablePath, coursePaths, courses, router]);
+  const visible = useMemo(
+    () =>
+      courses.filter((course) => {
+        const needle = query.trim().toLowerCase();
+        return (
+          (grade === "전체" || course.gradeTitle === grade) &&
+          (!needle ||
+            [course.title, course.ownerLabel, course.gradeTitle, course.sectionTitle]
+              .join(" ")
+              .toLowerCase()
+              .includes(needle))
+        );
+      }),
+    [courses, grade, query],
+  );
+  function open(course: CourseCardView) {
+    setSelected(course);
+    const url = new URL(window.location.href);
+    url.searchParams.set("course", course.id);
+    window.history.replaceState(null, "", url);
   }
-
+  function close() {
+    setSelected(null);
+    const url = new URL(window.location.href);
+    url.searchParams.delete("course");
+    window.history.replaceState(null, "", url);
+  }
   return (
-    <div className="mx-auto max-w-6xl px-4 py-12">
-      <div className="space-y-10">
-        {groups.map((group) => (
-          <section key={group.gradeTitle}>
-            <h2 className="border-l-4 border-accent bg-surface px-5 py-4 text-base font-bold text-ink">
-              {group.gradeTitle}
-            </h2>
-            <ul className="mt-4 space-y-3">
-              {group.courses.map((course) => (
-                <li key={course.id}>
-                  <CourseCard
-                    course={course}
-                    onReserve={() => setSelectedCourse(course)}
-                  />
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
+    <>
+      <div className="mx-auto max-w-6xl px-4 py-8 @container">
+        <section className="rounded-[20px] bg-[linear-gradient(120deg,#1f3350,#334f72)] px-6 py-12 text-center sm:py-16">
+          <span className="rounded-lg bg-white px-3 py-1.5 text-sm font-extrabold text-accent">
+            문해와 사유 {campus.name}
+          </span>
+          <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-white sm:text-5xl">
+            초등 문해력 수강신청 시간표
+          </h1>
+        </section>
+        <nav aria-label="시간표 지점 선택" className="mt-8 grid grid-cols-2 gap-2">
+          {CAMPUSES.map((item) => (
+            <Link
+              key={item.id}
+              href={item.timetablePath}
+              aria-current={item.id === campus.id ? "page" : undefined}
+              className={
+                item.id === campus.id
+                  ? "rounded-xl bg-brand px-4 py-4 text-center text-lg font-bold text-white"
+                  : "rounded-xl bg-canvas px-4 py-4 text-center text-lg font-bold text-muted hover:bg-line"
+              }
+            >
+              {item.name}
+            </Link>
+          ))}
+        </nav>
+        <div className="mt-6 flex flex-wrap justify-center gap-2">
+          {["전체", ...grades].map((item) => (
+            <button
+              key={item}
+              type="button"
+              aria-pressed={grade === item}
+              onClick={() => setGrade(item)}
+              className={
+                grade === item
+                  ? "rounded-full bg-ink px-4 py-2 text-sm font-bold text-white"
+                  : "rounded-full border border-line px-4 py-2 text-sm font-bold text-muted hover:border-accent"
+              }
+            >
+              {item}
+            </button>
+          ))}
+        </div>
+        <div className="mt-8 flex flex-wrap items-end justify-between gap-4 border-b border-line">
+          <h2 className="border-b-4 border-ink pb-3 text-xl font-extrabold">
+            {campus.name} 강좌
+          </h2>
+          <label className="mb-3 w-full max-w-md">
+            <span className="sr-only">강좌 검색</span>
+            <input
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="강좌명·담당·학년·구분 검색"
+              className="w-full rounded-full border border-line px-5 py-3 text-sm text-ink outline-offset-2 focus:outline-accent"
+            />
+          </label>
+        </div>
+        <ul className="mt-4 divide-y divide-line">
+          {visible.map((course) => (
+            <li key={course.id}>
+              <CourseRow course={course} onOpen={() => open(course)} />
+            </li>
+          ))}
+        </ul>
+        {visible.length === 0 ? (
+          <p className="py-12 text-center text-muted">조건에 맞는 강좌가 없습니다.</p>
+        ) : null}
       </div>
-
-      {selectedCourse ? (
-        <CourseReservationDialog
-          course={selectedCourse}
-          retentionPolicy={retentionPolicy}
-          onClose={() => setSelectedCourse(null)}
+      {!selected && !notice ? (
+        <FloatingActions onNotice={() => setNotice(true)} />
+      ) : null}
+      {selected ? (
+        <CourseDetail
+          course={selected}
+          campus={campus}
+          onClose={close}
+          onReserve={() => setReservation(true)}
         />
       ) : null}
-    </div>
+      {reservation && selected ? (
+        <CourseReservationDialog
+          course={selected}
+          retentionPolicy={retentionPolicy}
+          onClose={() => setReservation(false)}
+        />
+      ) : null}
+      {notice ? (
+        <NoticeDialog
+          retentionPolicy={smsRetentionPolicy}
+          onClose={() => setNotice(false)}
+        />
+      ) : null}
+    </>
   );
 }
 
-function CourseCard({
+function CourseRow({ course, onOpen }: { course: CourseCardView; onOpen: () => void }) {
+  const [day, time] = splitSchedule(course.scheduleText);
+  return (
+    <article className="relative grid grid-cols-[72px_minmax(0,1fr)] gap-x-4 gap-y-2 rounded-xl px-2 py-5 hover:bg-[#fdf4ec] @5xl:grid-cols-[96px_150px_minmax(0,1fr)_120px_150px_170px] @5xl:items-center @5xl:gap-4">
+      <TeacherPhoto course={course} />
+      <div className="hidden text-[17px] font-semibold leading-snug @5xl:block">
+        {course.instructor ? (
+          <>
+            <Link
+              href={course.instructor.href}
+              className="relative z-10 hover:underline"
+            >
+              {course.instructor.name}
+            </Link>
+            <br />
+            <span className="text-sm font-normal text-muted">선생님</span>
+          </>
+        ) : (
+          course.ownerLabel
+        )}
+      </div>
+      <div className="min-w-0">
+        <p className="text-sm font-bold text-accent">{course.sectionTitle}</p>
+        <h3 className="break-keep mt-1 text-lg font-bold leading-snug text-ink">
+          {course.title}
+          {!course.intakeOpen ? (
+            <span className="ml-2 inline-block rounded-full border border-line bg-canvas px-2 py-0.5 align-middle text-xs text-muted">
+              접수마감
+            </span>
+          ) : null}
+        </h3>
+        <p className="mt-1 break-keep text-sm text-muted @5xl:hidden">
+          {course.instructor?.name ?? course.ownerLabel} · {day} {time} · 개강{" "}
+          {course.startDateText}
+        </p>
+      </div>
+      <p className="hidden text-right font-semibold @5xl:block">
+        개강 {course.startDateText}
+      </p>
+      <p className="hidden text-center @5xl:block">
+        <small className="block text-sm text-muted">{day}</small>
+        <b>{time}</b>
+      </p>
+      <button
+        type="button"
+        onClick={onOpen}
+        className="u-btn u-tap-target col-span-2 mt-2 rounded-lg border border-line bg-surface px-4 py-3 text-sm font-bold text-ink hover:border-brand hover:text-brand @5xl:col-auto @5xl:mt-0"
+      >
+        상세 및 예약 <span aria-hidden="true">›</span>
+      </button>
+    </article>
+  );
+}
+function TeacherPhoto({ course }: { course: CourseCardView }) {
+  return (
+    <div className="row-span-2 grid size-[72px] place-items-center overflow-hidden rounded-xl bg-[#e3e9f2] text-xl font-extrabold text-[#1f3350] @5xl:size-24">
+      {course.instructor ? (
+        <Image
+          src={course.instructor.photo.src}
+          alt={course.instructor.photo.alt}
+          width={96}
+          height={96}
+          className="size-full object-cover object-top"
+        />
+      ) : (
+        "문사"
+      )}
+    </div>
+  );
+}
+function CourseDetail({
   course,
+  campus,
+  onClose,
   onReserve,
 }: {
   course: CourseCardView;
+  campus: Campus;
+  onClose: () => void;
   onReserve: () => void;
 }) {
-  const detailId = useId();
-  const [detailOpen, setDetailOpen] = useState(false);
-
+  const titleId = useId();
+  const [copied, setCopied] = useState(false);
+  const [day, time] = splitSchedule(course.scheduleText);
+  async function copy() {
+    await navigator.clipboard?.writeText(window.location.href);
+    setCopied(true);
+  }
   return (
-    <article className="u-card rounded-xl border border-line bg-surface px-5 py-5">
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        <div className="lg:flex lg:flex-1 lg:items-center lg:gap-6">
-          <p className="text-sm font-bold text-brand lg:w-32">{course.sectionTitle}</p>
-          <h3 className="mt-1 text-base font-bold text-ink lg:mt-0 lg:flex-1">
-            {course.title}
-          </h3>
-          <p className="mt-2 text-sm lg:mt-0">
-            <span className="mr-2 text-xs font-bold text-muted">강의시간</span>
-            <span className="font-bold text-ink">{course.scheduleText}</span>
-          </p>
-          <p className="mt-1 text-sm lg:mt-0">
-            <span className="mr-2 text-xs font-bold text-muted">운영기간</span>
-            <span className="font-bold text-accent">{course.periodText}</span>
-          </p>
-          <p className="mt-1 text-sm lg:mt-0">
-            <span className="mr-2 text-xs font-bold text-muted">담당</span>
-            <span className="font-bold text-ink">{course.ownerLabel}</span>
-          </p>
-        </div>
-
-        <div className="flex gap-2">
-          <button
-            type="button"
-            aria-expanded={detailOpen}
-            aria-controls={detailId}
-            onClick={() => setDetailOpen((open) => !open)}
-            className="u-btn u-tap-target rounded-md border border-line bg-canvas px-4 py-2 text-sm font-bold text-ink hover:bg-line/50 focus-visible:bg-line/50"
-          >
-            {detailOpen ? "상세닫기" : "상세보기"}
-          </button>
-          {course.intakeOpen ? (
-            <button
-              type="button"
-              onClick={onReserve}
-              className="u-btn u-tap-target rounded-md bg-brand px-4 py-2 text-sm font-bold text-white hover:bg-brand-dark focus-visible:bg-brand-dark"
+    <ModalDialog
+      open
+      onClose={onClose}
+      titleId={titleId}
+      mobileSheet
+      panelClassName="sm:max-w-[580px]"
+    >
+      <div className="flex items-center border-b border-line px-6 py-3 pr-16">
+        <button
+          type="button"
+          onClick={copy}
+          className="text-sm font-bold text-brand hover:underline"
+        >
+          {copied ? "복사됨" : "링크 복사"}
+        </button>
+      </div>
+      <div className="min-h-0 flex-1 overflow-y-auto px-7 py-6">
+        <p className="font-bold text-accent">
+          {course.gradeTitle} · {course.sectionTitle}
+        </p>
+        <h2 id={titleId} className="mt-2 text-2xl font-extrabold leading-tight">
+          {course.title}
+        </h2>
+        <p className="mt-3 break-keep text-sm leading-relaxed text-muted">
+          {course.instructor ? (
+            <Link
+              href={course.instructor.href}
+              className="font-bold text-ink underline decoration-accent underline-offset-4"
             >
-              수강예약
-            </button>
+              {course.instructor.name} 선생님
+            </Link>
           ) : (
-            <button
-              type="button"
-              disabled
-              className="u-tap-target cursor-not-allowed rounded-md bg-line px-4 py-2 text-sm font-bold text-muted"
-            >
-              접수마감
-            </button>
-          )}
+            course.ownerLabel
+          )}{" "}
+          · {course.campusName} · {day} {time} · 개강 {course.startDateText} (
+          {course.periodText})
+        </p>
+        <section className="mt-7">
+          <h3 className="font-extrabold">수업 소개</h3>
+          <div className="formatted-detail mt-3 whitespace-pre-line text-sm leading-7 text-ink">
+            {course.detailBody ?? "수업 소개를 준비하고 있습니다."}
+          </div>
+        </section>
+      </div>
+      <div className="grid grid-cols-2 gap-3 border-t border-line p-4">
+        <button
+          type="button"
+          disabled={!course.intakeOpen}
+          onClick={onReserve}
+          className="u-btn u-tap-target rounded-lg bg-brand px-4 py-3 font-bold text-white disabled:cursor-not-allowed disabled:bg-line disabled:text-muted"
+        >
+          {course.intakeOpen ? "수강 예약" : "접수마감"}
+        </button>
+        <a
+          href={campus.telHref}
+          className="u-btn u-tap-target rounded-lg border border-line px-4 py-3 text-center font-bold text-ink"
+        >
+          상담 전화
+        </a>
+      </div>
+    </ModalDialog>
+  );
+}
+function NoticeDialog({
+  retentionPolicy,
+  onClose,
+}: {
+  retentionPolicy: string;
+  onClose: () => void;
+}) {
+  const titleId = useId();
+  return (
+    <ModalDialog open onClose={onClose} titleId={titleId} mobileSheet>
+      <div className="min-h-0 overflow-y-auto p-6 pt-16">
+        <h2 id={titleId} className="text-xl font-extrabold">
+          문자알림 신청
+        </h2>
+        <div className="mt-5">
+          <EventNoticeForm retentionPolicy={retentionPolicy} />
         </div>
       </div>
-
-      <div
-        id={detailId}
-        hidden={!detailOpen}
-        className="mt-4 rounded-md border border-line bg-canvas px-4 py-3 text-sm text-muted"
-      >
-        <dl className="space-y-1">
-          <div>
-            <dt className="inline font-bold text-ink">지점 : </dt>
-            <dd className="inline">{course.campusName}</dd>
-          </div>
-          <div>
-            <dt className="inline font-bold text-ink">강좌 : </dt>
-            <dd className="inline">{course.title}</dd>
-          </div>
-          <div>
-            <dt className="inline font-bold text-ink">강의시간 : </dt>
-            <dd className="inline">{course.scheduleText}</dd>
-          </div>
-          <div>
-            <dt className="inline font-bold text-ink">운영기간 : </dt>
-            <dd className="inline">{course.periodText}</dd>
-          </div>
-          <div>
-            <dt className="inline font-bold text-ink">담당 : </dt>
-            <dd className="inline">{course.ownerLabel}</dd>
-          </div>
-          <div>
-            <dt className="inline font-bold text-ink">접수 상태 : </dt>
-            <dd className="inline">{course.intakeOpen ? "접수중" : "접수마감"}</dd>
-          </div>
-          {course.detailBody ? <div className="whitespace-pre-line pt-2 text-ink">{course.detailBody}</div> : null}
-        </dl>
-      </div>
-    </article>
+    </ModalDialog>
   );
+}
+function FloatingActions({ onNotice }: { onNotice: () => void }) {
+  return (
+    <div className="fixed right-5 bottom-5 z-30 flex flex-col gap-2">
+      <a
+        href={CAMPUSES[0].telHref}
+        className="grid size-[52px] place-items-center rounded-full bg-ink text-sm font-bold text-white shadow-lg sm:h-auto sm:w-auto sm:px-5 sm:py-4"
+      >
+        <span className="sm:hidden">☎</span>
+        <span className="hidden sm:inline">대치 전화상담</span>
+      </a>
+      <a
+        href={CAMPUSES[1].telHref}
+        className="grid size-[52px] place-items-center rounded-full bg-[#1f3350] text-sm font-bold text-white shadow-lg sm:h-auto sm:w-auto sm:px-5 sm:py-4"
+      >
+        <span className="sm:hidden">☎</span>
+        <span className="hidden sm:inline">분당 전화상담</span>
+      </a>
+      <button
+        type="button"
+        onClick={onNotice}
+        className="grid size-[52px] place-items-center rounded-full bg-accent text-sm font-bold text-white shadow-lg sm:h-auto sm:w-auto sm:px-5 sm:py-4"
+      >
+        <span className="sm:hidden">✉</span>
+        <span className="hidden sm:inline">문자알림 신청</span>
+      </button>
+    </div>
+  );
+}
+function splitSchedule(text: string): [string, string] {
+  const matched = text.match(/^(.+?)(\s+(?:(?:오전|오후)\s*)?\d.*)$/);
+  return matched ? [matched[1].trim(), matched[2].trim()] : [text, ""];
 }

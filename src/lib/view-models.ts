@@ -71,7 +71,9 @@ export function formatCourseStartDate(iso: string | null): string {
 export function formatCoursePeriod(start: string | null, end: string | null): string {
   const format = (iso: string | null) => {
     const parts = iso ? toParts(iso) : null;
-    return parts ? `${parts.year}-${parts.month.padStart(2, "0")}-${parts.day.padStart(2, "0")}(${parts.weekday})` : "개강일 추후 안내";
+    return parts
+      ? `${parts.year}-${parts.month.padStart(2, "0")}-${parts.day.padStart(2, "0")}(${parts.weekday})`
+      : "개강일 추후 안내";
   };
   return end ? `${format(start)} ~ ${format(end)}` : format(start);
 }
@@ -201,13 +203,49 @@ export type CourseCardView = {
   startDateText: string;
   periodText: string;
   ownerLabel: string;
+  instructor: {
+    name: string;
+    photo: ImageAsset;
+    href: "/sub/abouttch1" | "/sub/abouttch2";
+  } | null;
   detailBody: string | null;
   intakeOpen: boolean;
 };
 
+type TimetableInstructorLike = {
+  name: string;
+  photo: { url: string; alt: string } | null;
+  teams: { teamName: string }[];
+};
+
+/** 담당 표기에서 직함만 떼어 공개 강사진과 정확히 한 번만 맞춘다. */
+export function matchInstructorByOwnerLabel(
+  ownerLabel: string | null | undefined,
+  instructors: readonly TimetableInstructorLike[],
+): CourseCardView["instructor"] {
+  const name = ownerLabel
+    ?.trim()
+    .replace(/\s*(?:선생님|원장님|T)\s*$/, "")
+    .trim();
+  if (!name) return null;
+  const matches = instructors.filter((instructor) => instructor.name === name);
+  if (matches.length !== 1) return null;
+  const instructor = matches[0];
+  return {
+    name: instructor.name,
+    photo: resolveInstructorPhoto(instructor),
+    href: instructor.teams.some((team) => team.teamName.includes("분당"))
+      ? "/sub/abouttch2"
+      : "/sub/abouttch1",
+  };
+}
+
 const UNCLASSIFIED_GRADE = "학년 구분 없음";
 
-export function toCourseCardView(course: PublicCourseLike): CourseCardView {
+export function toCourseCardView(
+  course: PublicCourseLike,
+  instructors: readonly TimetableInstructorLike[] = [],
+): CourseCardView {
   return {
     id: course.id,
     campusName: course.campusName,
@@ -218,6 +256,7 @@ export function toCourseCardView(course: PublicCourseLike): CourseCardView {
     startDateText: formatCourseStartDate(course.startDate),
     periodText: formatCoursePeriod(course.startDate, course.endDate),
     ownerLabel: course.ownerLabel ?? "문해와 사유",
+    instructor: matchInstructorByOwnerLabel(course.ownerLabel, instructors),
     detailBody: course.detailBody,
     intakeOpen: course.intakeOpen,
   };
@@ -231,11 +270,12 @@ export type CourseGroupView = {
 /** 학년 묶음 순서를 서비스가 준 출력순서 그대로 유지한 채 그룹으로 나눈다. */
 export function groupCoursesByGrade(
   courses: readonly PublicCourseLike[],
+  instructors: readonly TimetableInstructorLike[] = [],
 ): CourseGroupView[] {
   const groups: CourseGroupView[] = [];
 
   for (const course of courses) {
-    const view = toCourseCardView(course);
+    const view = toCourseCardView(course, instructors);
     const existing = groups.find((group) => group.gradeTitle === view.gradeTitle);
     if (existing) {
       existing.courses.push(view);

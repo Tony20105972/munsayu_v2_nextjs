@@ -14,7 +14,8 @@ import {
   groupCoursesByGrade,
   selectInstructorsByTeamKeyword,
   type CourseGroupView,
-  toEventCardView, type EventCardView,
+  toEventCardView,
+  type EventCardView,
   type InstructorCardView,
 } from "@/lib/view-models";
 
@@ -43,7 +44,23 @@ export async function loadTimetable(
     return [];
   }
 
-  return groupCoursesByGrade(await listPublicCourses({ campusId }));
+  const [courses, instructors] = await Promise.all([
+    listPublicCourses({ campusId }),
+    listInstructors(),
+  ]);
+  return groupCoursesByGrade(courses, instructors);
+}
+
+/** `?course=` 직접 링크가 다른 지점 강좌를 가리킬 때 쓸 주소표. */
+export async function loadTimetableCoursePaths(): Promise<ReadonlyMap<string, string>> {
+  const courses = await listPublicCourses({});
+  return new Map(
+    courses.map((course) => [
+      course.id,
+      CAMPUSES.find((campus) => campus.name === course.campusName)?.timetablePath ??
+        "/sub/schedule.n",
+    ]),
+  );
 }
 
 /** PG-010 설명회 목록. 지점 구분 없이 관리자가 정한 노출 순서를 유지한다. */
@@ -51,7 +68,10 @@ export async function loadEventGroups(): Promise<EventCardView[]> {
   return (await listPublicEvents({})).map((event) => {
     const view = toEventCardView(event);
     const campus = CAMPUSES.find((item) => item.name === event.campusName);
-    return { ...view, contactLine: campus ? `문의 : ${campus.phone}` : CONSULT_CENTER_LINE };
+    return {
+      ...view,
+      contactLine: campus ? `문의 : ${campus.phone}` : CONSULT_CENTER_LINE,
+    };
   });
 }
 

@@ -1,5 +1,7 @@
 "use client";
 
+import { useId, useState } from "react";
+
 import {
   AdminFieldGrid,
   AdminInlineSelect,
@@ -45,10 +47,15 @@ export type CourseFormDefaults = {
 function CourseFields({
   defaults,
   campusOptions,
+  instructorTeams,
   fieldErrors,
 }: {
   defaults: CourseFormDefaults;
   campusOptions: readonly AdminOption[];
+  instructorTeams: readonly {
+    name: string;
+    instructors: readonly { name: string }[];
+  }[];
   fieldErrors: Record<string, string[]>;
 }) {
   return (
@@ -101,8 +108,18 @@ function CourseFields({
         defaultValue={defaults.startDate}
         errors={fieldErrors.startDate}
       />
-      <AdminTextField name="endDate" label="종료일" type="date" defaultValue={defaults.endDate} errors={fieldErrors.endDate} />
-      <AdminTextField name="ownerLabel" label="담당" defaultValue={defaults.ownerLabel ?? ""} autoComplete="off" errors={fieldErrors.ownerLabel} />
+      <AdminTextField
+        name="endDate"
+        label="종료일"
+        type="date"
+        defaultValue={defaults.endDate}
+        errors={fieldErrors.endDate}
+      />
+      <InstructorOwnerField
+        defaultValue={defaults.ownerLabel ?? ""}
+        teams={instructorTeams}
+        errors={fieldErrors.ownerLabel}
+      />
       <AdminTextField
         name="displayOrder"
         label="출력 순서"
@@ -123,18 +140,102 @@ function CourseFields({
         errors={fieldErrors.intakeOpen}
       />
       <div className="sm:col-span-2">
-        <AdminTextArea name="detailBody" label="상세 내용" hint="여러 줄로 입력할 수 있습니다." defaultValue={defaults.detailBody ?? ""} errors={fieldErrors.detailBody} />
+        <AdminTextArea
+          name="detailBody"
+          label="상세 내용"
+          hint="여러 줄로 입력할 수 있습니다."
+          defaultValue={defaults.detailBody ?? ""}
+          errors={fieldErrors.detailBody}
+        />
       </div>
     </AdminFieldGrid>
+  );
+}
+
+function InstructorOwnerField({
+  defaultValue,
+  teams,
+  errors,
+}: {
+  defaultValue: string;
+  teams: readonly { name: string; instructors: readonly { name: string }[] }[];
+  errors?: readonly string[];
+}) {
+  const id = useId();
+  const knownNames = new Set(
+    teams.flatMap((team) => team.instructors.map((instructor) => instructor.name)),
+  );
+  const [direct, setDirect] = useState(
+    defaultValue !== "" && !knownNames.has(defaultValue),
+  );
+
+  return (
+    <div>
+      <label htmlFor={id} className="block text-xs font-bold text-ink">
+        담당 선생님
+      </label>
+      <p className="mt-0.5 text-xs text-muted">
+        강사진에서 고르면 시간표에 선생님 사진이 함께 나옵니다. 강사진 이름을 바꾸면 이
+        칸도 다시 골라 주세요.
+      </p>
+      {direct ? (
+        <div className="mt-1 flex gap-2">
+          <input
+            id={id}
+            name="ownerLabel"
+            defaultValue={defaultValue}
+            autoComplete="off"
+            className="w-full rounded-md border border-line bg-surface px-2 py-1.5 text-sm text-ink"
+          />
+          <button
+            type="button"
+            onClick={() => setDirect(false)}
+            className="shrink-0 rounded-md border border-line px-2 text-xs font-bold text-ink"
+          >
+            목록
+          </button>
+        </div>
+      ) : (
+        <select
+          id={id}
+          name="ownerLabel"
+          defaultValue={defaultValue}
+          onChange={(event) => {
+            if (event.target.value === "__direct__") setDirect(true);
+          }}
+          className="mt-1 w-full rounded-md border border-line bg-surface px-2 py-1.5 text-sm text-ink"
+        >
+          <option value="">선택하지 않음</option>
+          {teams.map((team) => (
+            <optgroup key={team.name} label={team.name}>
+              {team.instructors.map((instructor) => (
+                <option key={`${team.name}-${instructor.name}`} value={instructor.name}>
+                  {instructor.name}
+                </option>
+              ))}
+            </optgroup>
+          ))}
+          <option value="__direct__">직접 입력</option>
+        </select>
+      )}
+      {errors?.length ? (
+        <p className="mt-1 text-xs font-bold text-red-700">{errors.join(" ")}</p>
+      ) : null}
+    </div>
   );
 }
 
 export function CourseCreateForm({
   defaults,
   campusOptions,
+  instructorTeams,
 }: {
   defaults: CourseFormDefaults;
   campusOptions: readonly AdminOption[];
+  instructorTeams: readonly {
+    name: string;
+    instructors: readonly { name: string }[];
+  }[];
 }) {
   return (
     <AdminActionForm
@@ -148,6 +249,7 @@ export function CourseCreateForm({
         <CourseFields
           defaults={defaults}
           campusOptions={campusOptions}
+          instructorTeams={instructorTeams}
           fieldErrors={fieldErrors}
         />
       )}
@@ -159,10 +261,15 @@ export function CourseEditForm({
   courseId,
   defaults,
   campusOptions,
+  instructorTeams,
 }: {
   courseId: string;
   defaults: CourseFormDefaults;
   campusOptions: readonly AdminOption[];
+  instructorTeams: readonly {
+    name: string;
+    instructors: readonly { name: string }[];
+  }[];
 }) {
   return (
     <AdminActionForm
@@ -177,6 +284,7 @@ export function CourseEditForm({
           <CourseFields
             defaults={defaults}
             campusOptions={campusOptions}
+            instructorTeams={instructorTeams}
             fieldErrors={fieldErrors}
           />
         </>
@@ -232,7 +340,12 @@ export function CourseDeleteButton({
           {applicationCount > 0 ? (
             <>
               <p>신청 {applicationCount}건도 함께 삭제됩니다. 되돌릴 수 없습니다.</p>
-              <a href={`/api/admin/applications/export?kind=course&courseId=${courseId}`} className="inline-flex rounded border border-line bg-canvas px-2 py-1 font-bold text-brand hover:bg-line/40">먼저 엑셀로 받기</a>
+              <a
+                href={`/api/admin/applications/export?kind=course&courseId=${courseId}`}
+                className="inline-flex rounded border border-line bg-canvas px-2 py-1 font-bold text-brand hover:bg-line/40"
+              >
+                먼저 엑셀로 받기
+              </a>
             </>
           ) : (
             <p>신청 기록이 없으므로 지울 수 있습니다. 되돌릴 수 없습니다.</p>
