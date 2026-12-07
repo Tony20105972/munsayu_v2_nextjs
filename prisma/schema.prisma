@@ -178,6 +178,9 @@ model Course {
   gradeTitle   String?
   scheduleText String?
   startDate    DateTime?
+  endDate      DateTime?
+  ownerLabel   String?
+  detailBody   String?
   displayOrder Int       @default(0)
 
   /// 관리자가 직접 바꾸는 접수 상태. 정원으로 자동 마감하지 않는다. (ASM-001, Q-ADM-05)
@@ -258,10 +261,13 @@ model Event {
 
   publicationStatus NoticePublicationStatus @default(PUBLISHED)
 
-  title    String
-  startsAt DateTime
-  venue    String?
-  speaker  String?
+  title        String
+  startsAt     DateTime
+  venue        String?
+  speaker      String?
+  detailBody   String?
+  noticeBody   String?
+  displayOrder Int      @default(0)
 
   statusOptionId String
   statusOption   EventStatusOption @relation(fields: [statusOptionId], references: [id])
@@ -323,6 +329,7 @@ model Instructor {
   name        String
   profileCode String  @unique
   bio         String?
+  position    String?
 
   /// AD-015 강사 사진. 보관함의 이미지를 가리킨다. 비면 공개 화면이 기본 이미지를 쓴다.
   photoMediaId String?
@@ -566,10 +573,12 @@ model AppSetting {
   updatedAt DateTime @updatedAt
 }
 
-/* ------------------------------------------------------------------ *
+/**
+ * ------------------------------------------------------------------ *
  * AD-015 이미지 관리 (관리자 업로드 · 이미지 보관함 · 화면 연결)
  * 설계 근거: docs/decisions/ADR-008-admin-media-upload.md
- * ------------------------------------------------------------------ */
+ * ------------------------------------------------------------------
+ */
 
 /// 보관함에 들어온 경로.
 enum MediaSource {
@@ -649,8 +658,8 @@ model HomeBanner {
   body     String @default("")
 
   /// 버튼 문구와 링크. 둘 중 하나가 비면 버튼을 그리지 않는다.
-  primaryLabel String?
-  primaryHref  String?
+  primaryLabel   String?
+  primaryHref    String?
   secondaryLabel String?
   secondaryHref  String?
 

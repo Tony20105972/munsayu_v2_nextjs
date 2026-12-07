@@ -13,6 +13,7 @@ export type InstructorWithTeams = {
   name: string;
   profileCode: string;
   bio: string | null;
+  position: string | null;
   /** AD-015 보관함에서 지정한 사진. 지정하지 않았으면 `null`. */
   photoMediaId: string | null;
   photo: { url: string; alt: string } | null;
@@ -37,6 +38,7 @@ export async function listInstructors(): Promise<InstructorWithTeams[]> {
     name: instructor.name,
     profileCode: instructor.profileCode,
     bio: instructor.bio,
+    position: instructor.position,
     photoMediaId: instructor.photoMediaId,
     photo: instructor.photoMedia,
     teams: instructor.memberships.map((membership) => ({
@@ -90,7 +92,7 @@ export async function createTeam(name: string): Promise<InstructorTeam> {
 
 export async function createInstructor(
   actorUserId: string,
-  input: InstructorUpsertInput,
+  input: InstructorUpsertInput | Omit<InstructorUpsertInput, "position">,
 ): Promise<Instructor> {
   const existing = await db.instructor.findUnique({
     where: { profileCode: input.profileCode },
@@ -104,6 +106,7 @@ export async function createInstructor(
       name: input.name,
       profileCode: input.profileCode,
       bio: input.bio,
+      position: ("position" in input ? input.position : null) ?? null,
       photoMediaId: input.photoMediaId,
     },
   });
@@ -123,7 +126,7 @@ export async function createInstructor(
 export async function updateInstructor(
   actorUserId: string,
   instructorId: string,
-  input: InstructorUpsertInput,
+  input: InstructorUpsertInput | Omit<InstructorUpsertInput, "position">,
 ): Promise<Instructor> {
   const existing = await db.instructor.findUnique({
     where: { id: instructorId },
@@ -144,6 +147,7 @@ export async function updateInstructor(
       name: input.name,
       profileCode: input.profileCode,
       bio: input.bio,
+      position: ("position" in input ? input.position : null) ?? null,
       photoMediaId: input.photoMediaId,
     },
   });

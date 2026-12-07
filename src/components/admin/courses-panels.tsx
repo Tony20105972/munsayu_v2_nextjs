@@ -4,6 +4,7 @@ import {
   AdminFieldGrid,
   AdminInlineSelect,
   AdminSelectField,
+  AdminTextArea,
   AdminTextField,
   type AdminOption,
 } from "@/components/admin/fields";
@@ -34,6 +35,9 @@ export type CourseFormDefaults = {
   scheduleText: string | null;
   /** `date` 입력값 (한국 시간 기준 날짜) */
   startDate: string;
+  endDate: string;
+  ownerLabel: string | null;
+  detailBody: string | null;
   displayOrder: number;
   intakeOpen: boolean;
 };
@@ -97,6 +101,8 @@ function CourseFields({
         defaultValue={defaults.startDate}
         errors={fieldErrors.startDate}
       />
+      <AdminTextField name="endDate" label="종료일" type="date" defaultValue={defaults.endDate} errors={fieldErrors.endDate} />
+      <AdminTextField name="ownerLabel" label="담당" defaultValue={defaults.ownerLabel ?? ""} autoComplete="off" errors={fieldErrors.ownerLabel} />
       <AdminTextField
         name="displayOrder"
         label="출력 순서"
@@ -116,6 +122,9 @@ function CourseFields({
         required
         errors={fieldErrors.intakeOpen}
       />
+      <div className="sm:col-span-2">
+        <AdminTextArea name="detailBody" label="상세 내용" hint="여러 줄로 입력할 수 있습니다." defaultValue={defaults.detailBody ?? ""} errors={fieldErrors.detailBody} />
+      </div>
     </AdminFieldGrid>
   );
 }

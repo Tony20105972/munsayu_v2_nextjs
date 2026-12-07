@@ -34,6 +34,9 @@ export const eventUpsertSchema = z.object({
   startsAt: z.coerce.date(),
   venue: z.string().trim().max(120).nullable().default(null),
   speaker: z.string().trim().max(60).nullable().default(null),
+  detailBody: z.string().trim().max(5000).nullable().default(null),
+  noticeBody: z.string().trim().max(3000).nullable().default(null),
+  displayOrder: z.coerce.number().int().min(0).max(9999).default(0),
   statusOptionId: cuidLikeIdSchema,
 });
 export type EventUpsertInput = z.infer<typeof eventUpsertSchema>;
@@ -46,6 +49,9 @@ export const eventDraftSchema = z.object({
   startsAt: z.coerce.date().nullable().default(null),
   venue: z.string().trim().max(120).nullable().default(null),
   speaker: z.string().trim().max(60).nullable().default(null),
+  detailBody: z.string().trim().max(5000).nullable().default(null),
+  noticeBody: z.string().trim().max(3000).nullable().default(null),
+  displayOrder: z.coerce.number().int().min(0).max(9999).default(0),
   statusOptionId: cuidLikeIdSchema.nullable().default(null),
 });
 export type EventDraftInput = z.infer<typeof eventDraftSchema>;
@@ -56,29 +62,27 @@ export const eventStatusChangeSchema = z.object({
 });
 export type EventStatusChangeInput = z.infer<typeof eventStatusChangeSchema>;
 
-export const courseUpsertSchema = z.object({
-  campusId: cuidLikeIdSchema,
-  title: z.string().trim().min(2).max(120),
+const courseFieldsSchema = z.object({
   sectionTitle: z.string().trim().max(120).nullable().default(null),
   gradeTitle: z.string().trim().max(60).nullable().default(null),
   scheduleText: z.string().trim().max(120).nullable().default(null),
   startDate: z.coerce.date().nullable().default(null),
+  endDate: z.coerce.date().nullable().default(null),
+  ownerLabel: z.string().trim().max(40).nullable().default(null),
+  detailBody: z.string().trim().max(5000).nullable().default(null),
   displayOrder: z.coerce.number().int().min(0).max(9999).default(0),
   /** 강좌는 접수중/접수마감만 있고 관리자가 직접 바꾼다. (Q-ADM-05 답변) */
   intakeOpen: z.coerce.boolean().default(true),
 });
+function validateCourseDates(value: { startDate: Date | null; endDate: Date | null }, context: z.RefinementCtx) {
+  if (value.startDate && value.endDate && value.endDate < value.startDate) {
+    context.addIssue({ code: z.ZodIssueCode.custom, path: ["endDate"], message: "종료일은 개강일보다 빠를 수 없습니다." });
+  }
+}
+export const courseUpsertSchema = courseFieldsSchema.extend({ campusId: cuidLikeIdSchema, title: z.string().trim().min(2).max(120) }).superRefine(validateCourseDates);
 export type CourseUpsertInput = z.infer<typeof courseUpsertSchema>;
 
-export const courseDraftSchema = z.object({
-  campusId: cuidLikeIdSchema.nullable().default(null),
-  title: z.string().trim().max(120).default(""),
-  sectionTitle: z.string().trim().max(120).nullable().default(null),
-  gradeTitle: z.string().trim().max(60).nullable().default(null),
-  scheduleText: z.string().trim().max(120).nullable().default(null),
-  startDate: z.coerce.date().nullable().default(null),
-  displayOrder: z.coerce.number().int().min(0).max(9999).default(0),
-  intakeOpen: z.coerce.boolean().default(true),
-});
+export const courseDraftSchema = courseFieldsSchema.extend({ campusId: cuidLikeIdSchema.nullable().default(null), title: z.string().trim().max(120).default("") }).superRefine(validateCourseDates);
 export type CourseDraftInput = z.infer<typeof courseDraftSchema>;
 
 export const courseIntakeChangeSchema = z.object({
@@ -91,6 +95,7 @@ export const instructorUpsertSchema = z.object({
   name: personNameSchema,
   profileCode: z.string().trim().min(1).max(40),
   bio: z.string().trim().max(2000).nullable().default(null),
+  position: z.string().trim().max(40).nullable().default(null),
   /** AD-015 보관함의 사진 id. 비우면 공개 화면이 기본 이미지를 쓴다. */
   photoMediaId: cuidLikeIdSchema.nullable().default(null),
 });

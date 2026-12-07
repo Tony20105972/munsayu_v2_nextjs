@@ -228,6 +228,8 @@ function eventUpsertInput(formData: FormData): Record<string, unknown> {
     campusId: raw.campusId ?? null,
     venue: raw.venue ?? null,
     speaker: raw.speaker ?? null,
+    detailBody: raw.detailBody ?? null,
+    noticeBody: raw.noticeBody ?? null,
     startsAt: toKstIso(raw.startsAt, "datetime"),
   };
 }
@@ -331,6 +333,7 @@ function instructorUpsertInput(formData: FormData): Record<string, unknown> {
   return {
     ...raw,
     bio: raw.bio ?? null,
+    position: raw.position ?? null,
     // 사진은 이미지 보관함(AD-015)에서 고른다. 비우면 기본 이미지를 쓴다.
     photoMediaId: raw.photoMediaId || null,
   };
@@ -449,6 +452,9 @@ function courseUpsertInput(formData: FormData): Record<string, unknown> {
     gradeTitle: raw.gradeTitle ?? null,
     scheduleText: raw.scheduleText ?? null,
     startDate: toKstIso(raw.startDate, "date"),
+    endDate: toKstIso(raw.endDate, "date"),
+    ownerLabel: raw.ownerLabel ?? null,
+    detailBody: raw.detailBody ?? null,
     intakeOpen: readBoolean(raw, "intakeOpen"),
   };
 }

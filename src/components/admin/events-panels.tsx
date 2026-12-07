@@ -5,6 +5,7 @@ import {
   AdminFieldGrid,
   AdminInlineSelect,
   AdminSelectField,
+  AdminTextArea,
   AdminTextField,
   type AdminOption,
 } from "@/components/admin/fields";
@@ -32,6 +33,9 @@ export type EventFormDefaults = {
   startsAt: string;
   venue: string | null;
   speaker: string | null;
+  detailBody: string | null;
+  noticeBody: string | null;
+  displayOrder: number;
   statusOptionId: string;
 };
 
@@ -96,6 +100,7 @@ function EventFields({
         autoComplete="off"
         errors={fieldErrors.speaker}
       />
+      <AdminTextField name="displayOrder" label="노출 순서" type="number" min={0} max={9999} defaultValue={String(defaults.displayOrder)} hint="숫자가 작을수록 위에 보입니다." errors={fieldErrors.displayOrder} />
       <AdminSelectField
         name="statusOptionId"
         label="상태"
@@ -105,6 +110,12 @@ function EventFields({
         required
         errors={fieldErrors.statusOptionId}
       />
+      <div className="sm:col-span-2">
+        <AdminTextArea name="detailBody" label="상세 내용" hint="여러 줄로 입력할 수 있습니다." defaultValue={defaults.detailBody ?? ""} errors={fieldErrors.detailBody} />
+      </div>
+      <div className="sm:col-span-2">
+        <AdminTextArea name="noticeBody" label="안내 사항" hint="여러 줄로 입력할 수 있습니다." defaultValue={defaults.noticeBody ?? ""} errors={fieldErrors.noticeBody} />
+      </div>
     </AdminFieldGrid>
   );
 }

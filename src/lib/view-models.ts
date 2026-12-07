@@ -67,6 +67,15 @@ export function formatCourseStartDate(iso: string | null): string {
   return `${parts.month}월 ${parts.day}일(${parts.weekday})`;
 }
 
+/** 운영 기간 표기. 종료일이 없으면 개강일만 보여 준다. */
+export function formatCoursePeriod(start: string | null, end: string | null): string {
+  const format = (iso: string | null) => {
+    const parts = iso ? toParts(iso) : null;
+    return parts ? `${parts.year}-${parts.month.padStart(2, "0")}-${parts.day.padStart(2, "0")}(${parts.weekday})` : "개강일 추후 안내";
+  };
+  return end ? `${format(start)} ~ ${format(end)}` : format(start);
+}
+
 /** 설명회 일시 표기. 레거시 형식 `2026년 12월 5일 (토) 11:00` 를 따른다. (EV-0005) */
 export function formatEventStartsAt(iso: string): string {
   const parts = toParts(iso);
@@ -162,6 +171,9 @@ type PublicCourseLike = {
   gradeTitle: string | null;
   scheduleText: string | null;
   startDate: string | null;
+  endDate: string | null;
+  ownerLabel: string | null;
+  detailBody: string | null;
   intakeOpen: boolean;
 };
 
@@ -175,6 +187,9 @@ export type CourseCardView = {
   title: string;
   scheduleText: string;
   startDateText: string;
+  periodText: string;
+  ownerLabel: string;
+  detailBody: string | null;
   intakeOpen: boolean;
 };
 
@@ -189,6 +204,9 @@ export function toCourseCardView(course: PublicCourseLike): CourseCardView {
     title: course.title,
     scheduleText: course.scheduleText ?? "일정 추후 안내",
     startDateText: formatCourseStartDate(course.startDate),
+    periodText: formatCoursePeriod(course.startDate, course.endDate),
+    ownerLabel: course.ownerLabel ?? "문해와 사유",
+    detailBody: course.detailBody,
     intakeOpen: course.intakeOpen,
   };
 }
@@ -228,6 +246,9 @@ type PublicEventLike = {
   title: string;
   startsAt: string;
   venue: string | null;
+  speaker: string | null;
+  detailBody: string | null;
+  noticeBody: string | null;
   statusLabel: string;
   isClosed: boolean;
 };
@@ -242,6 +263,10 @@ export type EventCardView = {
   /** 관리자가 직접 바꾸는 상태 이름 (ASM-001) */
   statusLabel: string;
   isClosed: boolean;
+  speaker: string | null;
+  detailBody: string | null;
+  noticeBody: string | null;
+  contactLine: string;
 };
 
 /** 지점이 지정되지 않은 설명회(온라인 등)의 묶음 제목. // ASM-071 */
@@ -256,6 +281,10 @@ export function toEventCardView(event: PublicEventLike): EventCardView {
     startsAtText: formatEventStartsAt(event.startsAt),
     statusLabel: event.statusLabel,
     isClosed: event.isClosed,
+    speaker: event.speaker,
+    detailBody: event.detailBody,
+    noticeBody: event.noticeBody,
+    contactLine: "",
   };
 }
 
@@ -367,6 +396,7 @@ type InstructorLike = {
   id: string;
   name: string;
   bio: string | null;
+  position?: string | null;
   /** AD-015 관리자가 보관함에서 지정한 사진. 지정하지 않았으면 `null`. */
   photo: { url: string; alt: string } | null;
   teams: { teamId: string; teamName: string; displayOrder: number }[];
@@ -375,7 +405,7 @@ type InstructorLike = {
 export type InstructorCardView = {
   id: string;
   name: string;
-  /** 카드 머리글. 소속 팀 이름을 이어 붙인다. */
+  /** 카드 머리글. 소속 팀은 정렬에만 쓴다. */
   affiliation: string;
   careers: string[];
   /** 강사 사진. 지정된 사진이 없으면 레거시 사진·로고 자리표시를 쓴다. (EV-0012, AD-015) */
@@ -387,17 +417,13 @@ const DEFAULT_AFFILIATION = "문해와 사유 강사";
 
 /**
  * 강사 약력은 한 칸에 여러 줄로 저장되므로 줄 단위로 끊어 목록으로 보여 준다. // ASM-072
- * 소속은 팀 이름을 노출 순서대로 이어 붙인다. 한 강사가 여러 팀에 속할 수 있다. (ASM-003)
+ * 직책은 직접 입력하며, 없으면 기본 직책을 쓴다. 팀은 정렬에만 쓴다. (ASM-003)
  */
 export function toInstructorCardView(instructor: InstructorLike): InstructorCardView {
-  const teamNames = [...instructor.teams]
-    .sort((left, right) => left.displayOrder - right.displayOrder)
-    .map((team) => team.teamName);
-
   return {
     id: instructor.id,
     name: instructor.name,
-    affiliation: teamNames.length > 0 ? teamNames.join(" · ") : DEFAULT_AFFILIATION,
+    affiliation: instructor.position ?? DEFAULT_AFFILIATION,
     careers: (instructor.bio ?? "")
       .split("\n")
       .map((line) => line.trim())

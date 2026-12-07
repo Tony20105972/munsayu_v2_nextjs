@@ -85,8 +85,12 @@ function CourseCard({
             <span className="font-bold text-ink">{course.scheduleText}</span>
           </p>
           <p className="mt-1 text-sm lg:mt-0">
-            <span className="mr-2 text-xs font-bold text-muted">개강일</span>
-            <span className="font-bold text-accent">{course.startDateText}</span>
+            <span className="mr-2 text-xs font-bold text-muted">운영기간</span>
+            <span className="font-bold text-accent">{course.periodText}</span>
+          </p>
+          <p className="mt-1 text-sm lg:mt-0">
+            <span className="mr-2 text-xs font-bold text-muted">담당</span>
+            <span className="font-bold text-ink">{course.ownerLabel}</span>
           </p>
         </div>
 
@@ -120,7 +124,6 @@ function CourseCard({
         </div>
       </div>
 
-      {/* 레거시 `상세보기`의 내용은 관찰하지 못해 카드에 있는 사실만 펼쳐 보여 준다. // ASM-044 */}
       <div
         id={detailId}
         hidden={!detailOpen}
@@ -140,13 +143,18 @@ function CourseCard({
             <dd className="inline">{course.scheduleText}</dd>
           </div>
           <div>
-            <dt className="inline font-bold text-ink">개강일 : </dt>
-            <dd className="inline">{course.startDateText}</dd>
+            <dt className="inline font-bold text-ink">운영기간 : </dt>
+            <dd className="inline">{course.periodText}</dd>
+          </div>
+          <div>
+            <dt className="inline font-bold text-ink">담당 : </dt>
+            <dd className="inline">{course.ownerLabel}</dd>
           </div>
           <div>
             <dt className="inline font-bold text-ink">접수 상태 : </dt>
             <dd className="inline">{course.intakeOpen ? "접수중" : "접수마감"}</dd>
           </div>
+          {course.detailBody ? <div className="whitespace-pre-line pt-2 text-ink">{course.detailBody}</div> : null}
         </dl>
       </div>
     </article>

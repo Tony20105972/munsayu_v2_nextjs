@@ -183,6 +183,7 @@ export default async function AdminInstructorsPage() {
                               name={instructor.name}
                               profileCode={instructor.profileCode}
                               bio={instructor.bio}
+                              position={instructor.position}
                               photoMediaId={instructor.photoMediaId}
                               photoChoices={photoChoices}
                             />

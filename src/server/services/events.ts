@@ -18,6 +18,9 @@ export type PublicEvent = {
   startsAt: string;
   venue: string | null;
   speaker: string | null;
+  detailBody: string | null;
+  noticeBody: string | null;
+  displayOrder: number;
   statusLabel: string;
   isClosed: boolean;
 };
@@ -30,7 +33,7 @@ export async function listPublicEvents(options: {
 }): Promise<PublicEvent[]> {
   const events = await db.event.findMany({
     where: { publicationStatus: "PUBLISHED", ...(options.campusId ? { campusId: options.campusId } : {}) },
-    orderBy: [{ startsAt: "asc" }],
+    orderBy: [{ displayOrder: "asc" }, { startsAt: "asc" }],
     include: {
       campus: { select: { name: true } },
       statusOption: { select: { label: true, isClosed: true } },
@@ -46,6 +49,9 @@ export async function listPublicEvents(options: {
     startsAt: event.startsAt.toISOString(),
     venue: event.venue,
     speaker: event.speaker,
+    detailBody: event.detailBody,
+    noticeBody: event.noticeBody,
+    displayOrder: event.displayOrder,
     statusLabel: event.statusOption.label,
     isClosed: event.statusOption.isClosed,
   }));
@@ -55,13 +61,13 @@ export async function listPublicEvents(options: {
 export async function listAdminEvents(options: { campusId?: string }): Promise<AdminEvent[]> {
   const events = await db.event.findMany({
     where: options.campusId ? { campusId: options.campusId } : {},
-    orderBy: [{ startsAt: "asc" }, { createdAt: "asc" }],
+    orderBy: [{ displayOrder: "asc" }, { startsAt: "asc" }, { createdAt: "asc" }],
     include: { campus: { select: { name: true } }, statusOption: { select: { label: true, isClosed: true } } },
   });
   return events.map((event) => ({
     id: event.id, campusId: event.campusId, campusName: event.campus?.name ?? null,
     managementCode: event.managementCode, title: event.title, startsAt: event.startsAt.toISOString(),
-    venue: event.venue, speaker: event.speaker, statusLabel: event.statusOption.label, isClosed: event.statusOption.isClosed,
+    venue: event.venue, speaker: event.speaker, detailBody: event.detailBody, noticeBody: event.noticeBody, displayOrder: event.displayOrder, statusLabel: event.statusOption.label, isClosed: event.statusOption.isClosed,
     publicationStatus: event.publicationStatus,
   }));
 }
@@ -125,6 +131,9 @@ export async function createEvent(input: EventUpsertInput): Promise<Event> {
       startsAt: input.startsAt,
       venue: input.venue,
       speaker: input.speaker,
+      detailBody: input.detailBody,
+      noticeBody: input.noticeBody,
+      displayOrder: input.displayOrder,
       statusOptionId: input.statusOptionId,
     },
   });
@@ -135,7 +144,7 @@ export async function createEventDraft(input: EventDraftInput): Promise<Event> {
   if (input.statusOptionId) await assertStatusOptionExists(input.statusOptionId);
   const status = input.statusOptionId ?? (await db.eventStatusOption.findFirst({ orderBy: { sortOrder: "asc" }, select: { id: true } }))?.id;
   if (!status) throw validationFailed({ statusOptionId: ["임시저장하려면 설명회 상태를 하나 만들어야 합니다."] });
-  return db.event.create({ data: { campusId: input.campusId, managementCode: input.managementCode || `DRAFT-${crypto.randomUUID()}`, title: input.title, startsAt: input.startsAt ?? new Date(0), venue: input.venue, speaker: input.speaker, statusOptionId: status, publicationStatus: "DRAFT" } });
+  return db.event.create({ data: { campusId: input.campusId, managementCode: input.managementCode || `DRAFT-${crypto.randomUUID()}`, title: input.title, startsAt: input.startsAt ?? new Date(0), venue: input.venue, speaker: input.speaker, detailBody: input.detailBody, noticeBody: input.noticeBody, displayOrder: input.displayOrder, statusOptionId: status, publicationStatus: "DRAFT" } });
 }
 
 export async function updateEvent(
@@ -165,6 +174,9 @@ export async function updateEvent(
       startsAt: input.startsAt,
       venue: input.venue,
       speaker: input.speaker,
+      detailBody: input.detailBody,
+      noticeBody: input.noticeBody,
+      displayOrder: input.displayOrder,
       statusOptionId: input.statusOptionId,
       publicationStatus: "PUBLISHED",
     },
@@ -177,7 +189,7 @@ export async function updateEventDraft(eventId: string, input: EventDraftInput):
   if (input.campusId) await assertCampusExistsIfGiven(input.campusId);
   if (input.statusOptionId) await assertStatusOptionExists(input.statusOptionId);
   const status = input.statusOptionId ?? (await db.event.findUnique({ where: { id: eventId }, select: { statusOptionId: true } }))?.statusOptionId;
-  return db.event.update({ where: { id: eventId }, data: { campusId: input.campusId, managementCode: input.managementCode || `DRAFT-${eventId}`, title: input.title, startsAt: input.startsAt ?? new Date(0), venue: input.venue, speaker: input.speaker, statusOptionId: status!, publicationStatus: "DRAFT" } });
+  return db.event.update({ where: { id: eventId }, data: { campusId: input.campusId, managementCode: input.managementCode || `DRAFT-${eventId}`, title: input.title, startsAt: input.startsAt ?? new Date(0), venue: input.venue, speaker: input.speaker, detailBody: input.detailBody, noticeBody: input.noticeBody, displayOrder: input.displayOrder, statusOptionId: status!, publicationStatus: "DRAFT" } });
 }
 
 /** 예약 기록이 있는 설명회는 지우지 않는다. */
