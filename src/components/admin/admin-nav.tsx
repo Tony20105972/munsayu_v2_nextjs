@@ -6,7 +6,8 @@ import { usePathname } from "next/navigation";
 const groups = [
   { icon: "🏠", label: "오늘 할 일", items: [{ href: "/admin", label: "오늘 할 일" }] },
   { icon: "📥", label: "들어온 신청 확인", items: [
-    { href: "/admin/applications", label: "강좌·설명회 신청" },
+    { href: "/admin/applications/course", label: "강좌 신청" },
+    { href: "/admin/applications/event", label: "설명회 신청" },
     { href: "/admin/consultations", label: "상담 신청" },
     { href: "/admin/sms-subscriptions", label: "알림 신청" },
     { href: "/admin/instructor-applications", label: "강사 지원" },
