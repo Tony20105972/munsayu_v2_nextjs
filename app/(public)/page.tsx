@@ -8,6 +8,7 @@ import {
   HomeQuestion,
 } from "@/components/home/curriculum";
 import { HomeHero, HomeQuickLinks } from "@/components/home/hero";
+import { HomeNoticeBanner } from "@/components/home/notice-banner";
 import { LoadingBlock } from "@/components/ui/loading-block";
 import { loadHomeBanners, loadRetentionPolicies } from "@/lib/data/public-content";
 import { DEFAULT_HOME_BANNERS } from "@/lib/images";
@@ -50,6 +51,7 @@ export default function HomePage() {
       <Suspense fallback={<HomeHero banners={DEFAULT_HOME_BANNERS} />}>
         <HeroSection />
       </Suspense>
+      <HomeNoticeBanner />
       <HomeQuickLinks />
       <HomeQuestion />
       <HomeCharacteristics />

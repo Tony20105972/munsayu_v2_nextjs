@@ -6,6 +6,7 @@ import {
 } from "@/server/services/site-images";
 import { listPublicEvents } from "@/server/services/events";
 import { listInstructors } from "@/server/services/instructors";
+import { listNotices, type NoticeSummary } from "@/server/services/notices";
 import { getRetentionSetting } from "@/server/services/privacy";
 import type { FacilityCampusKey } from "@/lib/contracts";
 import type { FacilityPhotoView, HomeBannerView } from "@/lib/images";
@@ -95,6 +96,25 @@ export async function loadEventSpeakerLinks(): Promise<
  */
 export async function loadHomeBanners(): Promise<readonly HomeBannerView[]> {
   return loadHomeBannerViews();
+}
+
+/** 홈 공지 배너에 보이는 건수. 레거시 목록 페이지 크기(15)와는 다른 값이다. */
+export const HOME_NOTICE_BANNER_SIZE = 5;
+
+/**
+ * 홈 공지사항 배너. 고정 글이 먼저, 그 다음 게시일 최신순이다. (`listNotices` 기준과 동일)
+ * DB 를 읽지 못하면 배너를 비워 두고(AD-015 복원력과 같은 방식) 운영 오류를 한 줄 남긴다.
+ */
+export async function loadHomeNotices(): Promise<NoticeSummary[]> {
+  try {
+    const list = await listNotices({ pageSize: HOME_NOTICE_BANNER_SIZE });
+    return list.items;
+  } catch (error) {
+    console.error("home_notice_load_failed", {
+      name: error instanceof Error ? error.name : "Unknown",
+    });
+    return [];
+  }
 }
 
 /**
