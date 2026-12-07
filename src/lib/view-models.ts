@@ -8,24 +8,63 @@
  */
 
 import { resolveInstructorPhoto, type ImageAsset } from "@/lib/images";
-import { ELEMENTARY_GRADES, type ElementaryGrade } from "@/lib/contracts/applications";
 
-export function splitEventTarget(detailBody: string | null): { grades: ElementaryGrade[]; body: string | null } {
+/** 공개 설명회 화면의 학년 칩. 수강·설명회 신청 폼의 `ELEMENTARY_GRADES` 와는 별개다. */
+export const EVENT_GRADES = ["초5", "초6", "중1"] as const;
+export type EventGrade = (typeof EVENT_GRADES)[number];
+
+/** 「예비초5」처럼 예비 학년으로 적어도 같은 학년으로 맞춘다. 띄어쓰기는 무시한다. */
+const EVENT_GRADE_ALIASES: Record<string, EventGrade> = {
+  초5: "초5",
+  예비초5: "초5",
+  초6: "초6",
+  예비초6: "초6",
+  중1: "중1",
+  예비중1: "중1",
+};
+
+export function splitEventTarget(detailBody: string | null): { grades: EventGrade[]; body: string | null } {
   if (!detailBody) return { grades: [], body: detailBody };
   const lines = detailBody.split(/\r?\n/);
   const match = lines[0].match(/^\s*대상\s*[:：]\s*(.*)$/);
   if (!match) return { grades: [], body: detailBody };
-  const grades = match[1].split(/[,·/]/).map((value) => value.trim()).filter((value): value is ElementaryGrade => (ELEMENTARY_GRADES as readonly string[]).includes(value));
+  const grades = match[1]
+    .split(/[,·/]/)
+    .map((value) => value.replace(/\s+/g, ""))
+    .map((value) => EVENT_GRADE_ALIASES[value])
+    .filter((value): value is EventGrade => value !== undefined);
   return { grades, body: lines.slice(1).join("\n") };
 }
 
-/** 「김민지 선생님, 정하은T」 같은 연사 글자를 이름만 남긴 목록으로 쪼갠다. */
+/** 「김민지 선생님, 정하은T」 같은 연사 글자를 이름만 남긴 목록으로 쪼갠다. (검색에만 쓴다) */
 export function splitSpeakerNames(speaker: string | null): string[] {
   if (!speaker) return [];
   return speaker
     .split(/[,·]/)
     .map((value) => value.trim().replace(/\s*(선생님|원장님|T)$/, ""))
     .filter((value) => value.length > 0);
+}
+
+export type SpeakerDisplayItem = { text: string; href: string | null };
+
+/**
+ * speaker 글자를 쉼표·가운뎃점으로 나눠 각 항목을 강사진 이름과 맞춰 본다.
+ * 정확히 맞으면 「이름 선생님」 링크로, 이미 직함이 붙어 있거나(원장·원장님·선생님·T)
+ * 강사진에 없는 글(예: 윈터캠프 강사진)은 적힌 그대로 보여 준다.
+ */
+export function resolveSpeakers(
+  speaker: string | null,
+  speakerLinks: readonly { name: string; href: string }[],
+): SpeakerDisplayItem[] {
+  if (!speaker) return [];
+  return speaker
+    .split(/[,·]/)
+    .map((value) => value.trim())
+    .filter((value) => value.length > 0)
+    .map((value) => {
+      const link = speakerLinks.find((item) => item.name === value);
+      return link ? { text: `${value} 선생님`, href: link.href } : { text: value, href: null };
+    });
 }
 
 const SEOUL = "Asia/Seoul";
@@ -286,7 +325,51 @@ export type CourseGroupView = {
   courses: CourseCardView[];
 };
 
-/** 학년 묶음 순서를 서비스가 준 출력순서 그대로 유지한 채 그룹으로 나눈다. */
+type GradeSortKey = { level: number; num: number; prelimRank: number };
+
+/** 학년 묶음 이름에서 학교급·숫자·예비 여부를 읽는다. 읽을 수 없으면 null. */
+function parseGradeTitle(title: string): GradeSortKey | null {
+  const normalized = title.replace(/\s+/g, "");
+  const prelim = normalized.startsWith("예비");
+  const rest = prelim ? normalized.slice(2) : normalized;
+
+  let level: number;
+  let afterSchool: string;
+  if (rest.startsWith("초등학교")) {
+    level = 0;
+    afterSchool = rest.slice(4);
+  } else if (rest.startsWith("중학교")) {
+    level = 1;
+    afterSchool = rest.slice(3);
+  } else if (rest.startsWith("초")) {
+    level = 0;
+    afterSchool = rest.slice(1);
+  } else if (rest.startsWith("중")) {
+    level = 1;
+    afterSchool = rest.slice(1);
+  } else {
+    return null;
+  }
+
+  const digitMatch = afterSchool.match(/\d+/);
+  const num = digitMatch ? Number(digitMatch[0]) : -1;
+  return { level, num, prelimRank: prelim ? 0 : 1 };
+}
+
+/**
+ * 학년 묶음 정렬: 초등 → 중등, 같은 학교급은 숫자 오름차순, 같은 숫자면 「예비」가 먼저.
+ * 읽을 수 없는 이름(「학년 구분 없음」 등)은 항상 맨 뒤로 보내고, 그 안에서는 원래 순서를 지킨다.
+ */
+export function compareGradeTitles(a: string, b: string): number {
+  const ka = parseGradeTitle(a);
+  const kb = parseGradeTitle(b);
+  if (!ka && !kb) return 0;
+  if (!ka) return 1;
+  if (!kb) return -1;
+  return ka.level - kb.level || ka.num - kb.num || ka.prelimRank - kb.prelimRank;
+}
+
+/** 학년 묶음을 만들고, 학년 순서(`compareGradeTitles`)로 정렬해 그룹으로 나눈다. */
 export function groupCoursesByGrade(
   courses: readonly PublicCourseLike[],
   instructors: readonly TimetableInstructorLike[] = [],
@@ -303,7 +386,7 @@ export function groupCoursesByGrade(
     }
   }
 
-  return groups;
+  return groups.sort((left, right) => compareGradeTitles(left.gradeTitle, right.gradeTitle));
 }
 
 /* ------------------------------------------------------------------ */

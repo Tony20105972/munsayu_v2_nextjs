@@ -117,7 +117,7 @@ function EventFields({
         errors={fieldErrors.statusOptionId}
       />
       <div className="sm:col-span-2">
-        <AdminTextArea name="detailBody" label="상세 내용" hint="첫 줄에 『대상: 초1, 초2』처럼 적으면 공개 화면 학년 칩으로 거를 수 있습니다(예비초·초1~초6)." defaultValue={defaults.detailBody ?? ""} errors={fieldErrors.detailBody} />
+        <AdminTextArea name="detailBody" label="상세 내용" hint="첫 줄에 『대상: 초5, 초6, 중1』처럼 적으면 공개 화면 학년 칩으로 거를 수 있습니다(예비초6처럼 적어도 됩니다)." defaultValue={defaults.detailBody ?? ""} errors={fieldErrors.detailBody} />
       </div>
       <InstructorPhotoField name="posterMediaId" label="안내 이미지(포스터)" hint="목록 썸네일과 상세 화면 포스터로 쓰입니다. 세로 포스터를 권장합니다." choices={photoChoices} initialId={defaults.posterMediaId} />
       <div className="sm:col-span-2">

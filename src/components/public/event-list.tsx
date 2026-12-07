@@ -5,12 +5,15 @@ import Link from "next/link";
 import { useEffect, useId, useMemo, useState, type ReactNode } from "react";
 import { EventReservationDialog } from "@/components/public/event-reservation-dialog";
 import { ModalDialog } from "@/components/ui/modal-dialog";
-import { ELEMENTARY_GRADES, type ElementaryGrade } from "@/lib/contracts";
 import { CAMPUSES } from "@/lib/site-config";
 import {
+  EVENT_GRADES,
+  resolveSpeakers,
   splitEventTarget,
   splitSpeakerNames,
   type EventCardView,
+  type EventGrade,
+  type SpeakerDisplayItem,
 } from "@/lib/view-models";
 
 type SpeakerLink = { name: string; href: string };
@@ -32,7 +35,7 @@ export function EventList({
 }) {
   const [tab, setTab] = useState<"upcoming" | "past">("upcoming");
   const [campus, setCampus] = useState("전체");
-  const [grade, setGrade] = useState<"전체" | ElementaryGrade>("전체");
+  const [grade, setGrade] = useState<"전체" | EventGrade>("전체");
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<EventCardView | null>(null);
   const [applyOpen, setApplyOpen] = useState(false);
@@ -156,9 +159,9 @@ export function EventList({
         />
         <ChipRow
           label="학년"
-          values={["전체", ...ELEMENTARY_GRADES]}
+          values={["전체", ...EVENT_GRADES]}
           current={grade}
-          onPick={(value) => setGrade(value as "전체" | ElementaryGrade)}
+          onPick={(value) => setGrade(value as "전체" | EventGrade)}
         />
       </div>
 
@@ -172,7 +175,7 @@ export function EventList({
         <ul className="mt-4 divide-y divide-line">
           {visible.map((event) => (
             <li key={event.id}>
-              <EventRow event={event} onOpen={() => open(event)} />
+              <EventRow event={event} speakerLinks={speakerLinks} onOpen={() => open(event)} />
             </li>
           ))}
         </ul>
@@ -234,6 +237,32 @@ function ChipRow({
   );
 }
 
+/** 강사진과 맞는 항목만 링크로 보여 준다. 항목 사이는 「 · 」로 띄어 쓴다. */
+function SpeakerNames({
+  speakers,
+  linkClassName = "hover:underline",
+}: {
+  speakers: readonly SpeakerDisplayItem[];
+  linkClassName?: string;
+}) {
+  return (
+    <>
+      {speakers.map((item, index) => (
+        <span key={`${item.text}-${index}`}>
+          {index > 0 ? " · " : ""}
+          {item.href ? (
+            <Link href={item.href} className={linkClassName}>
+              {item.text}
+            </Link>
+          ) : (
+            item.text
+          )}
+        </span>
+      ))}
+    </>
+  );
+}
+
 function statusChip(event: EventCardView): { label: string; className: string } {
   if (isPast(event.startsAt)) {
     return { label: "종료", className: "border-line bg-canvas text-muted" };
@@ -278,10 +307,18 @@ function EventThumb({ event }: { event: EventCardView }) {
   );
 }
 
-function EventRow({ event, onOpen }: { event: EventCardView; onOpen: () => void }) {
+function EventRow({
+  event,
+  speakerLinks,
+  onOpen,
+}: {
+  event: EventCardView;
+  speakerLinks: readonly SpeakerLink[];
+  onOpen: () => void;
+}) {
   const past = isPast(event.startsAt);
   const st = statusChip(event);
-  const names = splitSpeakerNames(event.speaker);
+  const speakers = resolveSpeakers(event.speaker, speakerLinks);
   const target = splitEventTarget(event.detailBody);
   const date = new Date(event.startsAt);
   const dateFmt = new Intl.DateTimeFormat("ko-KR", {
@@ -306,7 +343,7 @@ function EventRow({ event, onOpen }: { event: EventCardView; onOpen: () => void 
     >
       <EventThumb event={event} />
       <div className={`hidden text-base font-semibold leading-snug @5xl:block ${past ? "text-muted" : ""}`}>
-        {names.length ? `${names.join("·")} 선생님` : ""}
+        <SpeakerNames speakers={speakers} />
       </div>
       <div className="min-w-0">
         <p className="text-sm text-muted">
@@ -331,7 +368,12 @@ function EventRow({ event, onOpen }: { event: EventCardView; onOpen: () => void 
         </h3>
         <p className="mt-1 break-keep text-sm text-muted @5xl:hidden">
           {dateFmt}({weekday}) {time}
-          {names.length ? ` · ${names.join("·")} 선생님` : ""}
+          {speakers.length ? (
+            <>
+              {" · "}
+              <SpeakerNames speakers={speakers} />
+            </>
+          ) : null}
         </p>
       </div>
       <p className={`hidden text-right text-[17px] font-semibold @5xl:block ${past ? "text-muted" : ""}`}>
@@ -369,7 +411,7 @@ function EventDetail({
   const past = isPast(event.startsAt);
   const st = statusChip(event);
   const target = splitEventTarget(event.detailBody);
-  const names = splitSpeakerNames(event.speaker);
+  const speakers = resolveSpeakers(event.speaker, speakerLinks);
   const date = new Date(event.startsAt);
   const dateFmt = new Intl.DateTimeFormat("ko-KR", {
     timeZone: "Asia/Seoul",
@@ -415,25 +457,10 @@ function EventDetail({
           <p className="mt-2.5 break-keep text-[15px] text-ink-soft">
             {event.campusName} · {event.venueName}
             {target.grades.length ? ` · 대상 ${target.grades.join("·")}` : ""}
-            {names.length ? (
+            {speakers.length ? (
               <>
                 {" · "}
-                {names.map((name, index) => {
-                  const hit = speakerLinks.find((link) => link.name === name);
-                  return (
-                    <span key={name}>
-                      {index > 0 ? ", " : ""}
-                      {hit ? (
-                        <Link href={hit.href} className="font-bold text-brand underline underline-offset-2">
-                          {name}
-                        </Link>
-                      ) : (
-                        name
-                      )}
-                    </span>
-                  );
-                })}
-                {" 선생님"}
+                <SpeakerNames speakers={speakers} linkClassName="font-bold text-brand underline underline-offset-2" />
               </>
             ) : null}
           </p>

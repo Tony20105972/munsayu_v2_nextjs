@@ -8,7 +8,7 @@ import { CourseReservationDialog } from "@/components/public/course-reservation-
 import { EventNoticeForm } from "@/components/home/event-notice-form";
 import { ModalDialog } from "@/components/ui/modal-dialog";
 import { CAMPUSES, type Campus } from "@/lib/site-config";
-import type { CourseCardView, CourseGroupView } from "@/lib/view-models";
+import { compareGradeTitles, type CourseCardView, type CourseGroupView } from "@/lib/view-models";
 
 export function Timetable({
   groups,
@@ -24,7 +24,7 @@ export function Timetable({
   coursePaths: readonly [string, string][];
 }) {
   const courses = groups.flatMap((group) => group.courses);
-  const grades = [...new Set(courses.map((course) => course.gradeTitle))];
+  const grades = [...new Set(courses.map((course) => course.gradeTitle))].sort(compareGradeTitles);
   const [grade, setGrade] = useState("전체");
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<CourseCardView | null>(null);
