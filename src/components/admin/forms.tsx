@@ -53,7 +53,12 @@ export function AdminActionForm({
       onSubmit={async (event) => {
         event.preventDefault();
         const form = event.currentTarget;
-        const formData = new FormData(form);
+        const submitter = event.nativeEvent.submitter;
+        const formData =
+          submitter instanceof HTMLElement
+            ? new FormData(form, submitter)
+            : new FormData(form);
+        const isDraft = formData.get("publicationStatus") === "DRAFT";
 
         setPending(true);
         setMessage(null);
@@ -68,7 +73,12 @@ export function AdminActionForm({
         }
 
         setFieldErrors({});
-        setMessage({ tone: "ok", text: successMessage });
+        setMessage({
+          tone: "ok",
+          text: isDraft
+            ? "임시저장했습니다. 공개 화면에는 보이지 않습니다."
+            : successMessage,
+        });
         if (resetOnSuccess) {
           form.reset();
         }

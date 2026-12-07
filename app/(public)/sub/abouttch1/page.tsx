@@ -9,7 +9,7 @@ import { buildPageMetadata, pageTitle } from "@/lib/metadata";
 /**
  * PG-005 강사진 안내.
  * 근거: docs/evidence/dom/phase1-teachers.yml — 배너 문구, 머리글, 강사 약력 구성.
- * 강사 자료는 `src/server/services/instructors` 를 Server Component 에서 직접 읽는다. (AD-006)
+ * 대치팀 강사 자료는 `src/server/services/instructors` 를 Server Component 에서 직접 읽는다. (AD-006)
  */
 export const metadata = buildPageMetadata({
   title: pageTitle("강사진 안내"),

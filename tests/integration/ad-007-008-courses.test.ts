@@ -221,4 +221,38 @@ describe("AD-007/008 시간표·강좌 신청 관리", () => {
     expect(body.items[0].intakeOpen).toBe(true);
     expect(body.items[1].intakeOpen).toBe(false);
   });
+
+  test("AD-007 임시저장 강좌는 공개 목록과 신청에서 숨기고, 공개 저장하면 노출한다", async () => {
+    const draft = await db.course.create({
+      data: {
+        campusId: content.campusId,
+        title: "임시저장 강좌",
+        displayOrder: 9,
+        intakeStatus: "OPEN",
+        publicationStatus: "DRAFT",
+      },
+    });
+
+    const before = await publicCourses(makeRequest("GET", "/api/courses"));
+    expect((await before.json()).items.map((item: { id: string }) => item.id)).not.toContain(draft.id);
+
+    const rejected = await createCourseApplication(
+      makeRequest("POST", "/api/course-applications", { body: courseApplicationBody(draft.id) }),
+    );
+    expect(rejected.status).toBe(404);
+    expect((await rejected.json()).code).toBe("NOT_FOUND");
+
+    const published = await coursePut(
+      makeRequest("PUT", `/api/admin/courses/${draft.id}`, {
+        cookie,
+        body: { campusId: content.campusId, title: draft.title, displayOrder: 9, intakeOpen: true },
+      }),
+      routeContext({ id: draft.id }),
+    );
+    expect(published.status).toBe(200);
+    expect((await db.course.findUniqueOrThrow({ where: { id: draft.id } })).publicationStatus).toBe("PUBLISHED");
+
+    const after = await publicCourses(makeRequest("GET", "/api/courses"));
+    expect((await after.json()).items.map((item: { id: string }) => item.id)).toContain(draft.id);
+  });
 });

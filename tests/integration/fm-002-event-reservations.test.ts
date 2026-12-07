@@ -83,6 +83,24 @@ describe("FM-002 설명회 예약", () => {
     expect(await db.eventReservation.count()).toBe(0);
   });
 
+  test("FM-002 임시저장 설명회는 없는 설명회와 같은 404로 예약을 거부한다", async () => {
+    const draft = await db.event.create({
+      data: {
+        campusId: content.campusId,
+        managementCode: "DRAFT-FM-002",
+        title: "임시저장 설명회",
+        startsAt: new Date("2027-05-01T02:00:00.000Z"),
+        statusOptionId: content.openStatusOptionId,
+        publicationStatus: "DRAFT",
+      },
+    });
+
+    const response = await post(eventReservationBody(draft.id));
+    expect(response.status).toBe(404);
+    expect((await response.json()).code).toBe("NOT_FOUND");
+    expect(await db.eventReservation.count()).toBe(0);
+  });
+
   test("FM-002 설명회 예약: 같은 연락처로 다시 신청하면 두 건 모두 저장된다", async () => {
     await post(eventReservationBody(content.openEventId));
     await post(eventReservationBody(content.openEventId));

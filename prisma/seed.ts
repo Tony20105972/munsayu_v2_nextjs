@@ -19,6 +19,11 @@ import { envValue } from "@/server/env";
 import { registerLegacyMediaAssets } from "@/server/services/media";
 import { fixturePassword } from "../tests/fixtures/passwords";
 
+if (process.env.VERCEL_ENV === "production" || process.env.VERCEL_ENV === "preview") {
+  console.error("[seed] VERCEL_ENV에서는 가짜 시드를 실행할 수 없습니다.");
+  process.exit(1);
+}
+
 /**
  * 가짜 데이터만 넣는다. 실제 학생·학부모 정보를 쓰지 않는다. (CLAUDE.md 3장)
  * 같은 id로 upsert 하므로 여러 번 실행해도 안전하다.

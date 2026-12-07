@@ -76,10 +76,27 @@ describe("FM-001 강좌 수강 신청", () => {
     expect(Object.keys((await response.json()).fieldErrors)).toContain("guardianPhone");
   });
 
-  test("FM-001 강좌 신청: 없는 강좌면 422", async () => {
+  test("FM-001 강좌 신청: 없는 강좌면 404 NOT_FOUND", async () => {
     const response = await post(courseApplicationBody("missing-course-id"));
-    expect(response.status).toBe(422);
-    expect(Object.keys((await response.json()).fieldErrors)).toContain("courseId");
+    expect(response.status).toBe(404);
+    expect((await response.json()).code).toBe("NOT_FOUND");
+  });
+
+  test("FM-001 임시저장 강좌는 없는 강좌와 같은 404로 신청을 거부한다", async () => {
+    const draft = await db.course.create({
+      data: {
+        campusId: content.campusId,
+        title: "임시저장 강좌",
+        displayOrder: 99,
+        intakeStatus: "OPEN",
+        publicationStatus: "DRAFT",
+      },
+    });
+
+    const response = await post(courseApplicationBody(draft.id));
+    expect(response.status).toBe(404);
+    expect((await response.json()).code).toBe("NOT_FOUND");
+    expect(await db.courseApplication.count()).toBe(0);
   });
 
   test("FM-001 강좌 신청: 접수마감 강좌는 409 INTAKE_CLOSED", async () => {
