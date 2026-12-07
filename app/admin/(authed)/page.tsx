@@ -22,8 +22,8 @@ export default async function AdminHomePage() {
     db.smsSubscription.count({ where: { createdAt } }),
   ]);
   const items = [
-    { label: "강좌 신청", count: courses, href: "/admin/applications?kind=course" },
-    { label: "설명회 신청", count: events, href: "/admin/applications?kind=event" },
+    { label: "강좌 신청", count: courses, href: "/admin/applications/course" },
+    { label: "설명회 신청", count: events, href: "/admin/applications/event" },
     { label: "상담 신청", count: consultations, href: "/admin/consultations" },
     { label: "강사 지원", count: instructors, href: "/admin/instructor-applications" },
     { label: "알림 신청", count: alerts, href: "/admin/sms-subscriptions" },

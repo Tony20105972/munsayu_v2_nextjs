@@ -128,6 +128,18 @@ export function formatDateTime(iso: string | null): string {
   return `${parts.year}-${parts.month.padStart(2, "0")}-${parts.day.padStart(2, "0")} ${parts.hour}:${parts.minute}`;
 }
 
+/**
+ * 강좌 반 이름. "지점_강좌명_강의시간" 형태로, 목록(AD-008 반별 목록)과 반별
+ * 명단 화면이 **같은 함수**를 써서 어긋나지 않는다. (항목 3)
+ */
+export function formatCourseClassName(course: {
+  campusName: string;
+  title: string;
+  scheduleText: string | null;
+}): string {
+  return `${course.campusName}_${course.title}_${course.scheduleText ?? "시간 미입력"}`;
+}
+
 /** `<input type="datetime-local">` 의 기본값. 초 단위는 쓰지 않는다. */
 export function toDateTimeLocalValue(iso: string | null): string {
   if (!iso) {

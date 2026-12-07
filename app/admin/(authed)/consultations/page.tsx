@@ -46,13 +46,22 @@ function queryParams(filter: ConsultationFilterInput): URLSearchParams {
     params.set("consultationTypeId", filter.consultationTypeId);
   if (filter.from) params.set("from", filter.from.toISOString());
   if (filter.to) params.set("to", filter.to.toISOString());
+  if (filter.uncontactedOnly) params.set("uncontactedOnly", "true");
   return params;
 }
 
 export default async function AdminConsultationsPage({ searchParams }: PageProps) {
   const raw = await searchParams;
   const candidate: Record<string, string> = {};
-  for (const key of ["status", "keyword", "consultationTypeId", "from", "to", "page"]) {
+  for (const key of [
+    "status",
+    "keyword",
+    "consultationTypeId",
+    "from",
+    "to",
+    "page",
+    "uncontactedOnly",
+  ]) {
     const value = pick(raw[key]);
     if (value !== undefined) candidate[key] = value;
   }
@@ -182,7 +191,17 @@ export default async function AdminConsultationsPage({ searchParams }: PageProps
               className="mt-1 w-full rounded-md border border-line bg-surface px-2 py-1.5 text-sm text-ink"
             />
           </div>
-          <div className="flex items-end gap-2 sm:col-span-2 lg:col-span-4">
+          <div className="flex items-end gap-4 sm:col-span-2 lg:col-span-4">
+            <label className="flex items-center gap-1 text-xs font-bold text-ink">
+              <input
+                type="checkbox"
+                name="uncontactedOnly"
+                value="true"
+                defaultChecked={filter.uncontactedOnly ?? false}
+                className="size-4 accent-brand"
+              />
+              연락 안 한 것만
+            </label>
             <button
               type="submit"
               className="rounded-md bg-brand px-4 py-2 text-sm font-bold text-white hover:bg-brand-dark"

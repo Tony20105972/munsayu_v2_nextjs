@@ -15,11 +15,13 @@ import {
   AdminInlineSelect,
   AdminTextField,
 } from "@/components/admin/fields";
+import { ContactCheckForm } from "@/components/admin/contact-check";
 import { RevealDialogButton } from "@/components/admin/reveal-dialog";
 import {
   changeInstructorApplicationStatusAction,
   deleteInstructorApplicationsAction,
   revealInstructorApplicationAction,
+  setInstructorApplicationContactAction,
   upsertInstructorStatusOptionAction,
 } from "@/lib/actions/admin-intake";
 import type { AdminInstructorApplicationRow } from "@/lib/contracts";
@@ -141,6 +143,9 @@ export function InstructorApplicationsTable({
                 지원 일시
               </th>
               <th scope="col" className={ADMIN_TH_CLASS}>
+                연락
+              </th>
+              <th scope="col" className={ADMIN_TH_CLASS}>
                 관리
               </th>
             </tr>
@@ -148,7 +153,7 @@ export function InstructorApplicationsTable({
           <tbody>
             {rows.length === 0 ? (
               <AdminEmptyRow
-                colSpan={10}
+                colSpan={11}
                 label="접수된 강사 지원 서류 명단이 존재하지 않습니다."
               />
             ) : (
@@ -207,6 +212,14 @@ export function InstructorApplicationsTable({
                     </AdminInlineForm>
                   </td>
                   <td className={ADMIN_TD_CLASS}>{formatDateTime(row.appliedAt)}</td>
+                  <td className={ADMIN_TD_CLASS}>
+                    <ContactCheckForm
+                      action={setInstructorApplicationContactAction}
+                      hiddenFields={{ id: row.id }}
+                      contacted={Boolean(row.contactedAt)}
+                      note={row.contactNote}
+                    />
+                  </td>
                   <td className={ADMIN_TD_CLASS}>
                     <RevealDialogButton
                       action={revealInstructorApplicationAction}

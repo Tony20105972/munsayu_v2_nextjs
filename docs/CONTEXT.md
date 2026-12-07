@@ -1,7 +1,7 @@
 # MUNSAYU V2 — 작업 컨텍스트 (세션 시작 시 이 파일만 읽는다)
 
 > 갱신 규칙: 작업이 끝날 때마다 **이 파일만** 갱신한다. 상세는 각 보고서·ADR에 남긴다.
-> 마지막 갱신 2026-11-16 (Phase 7 병합 반영) · 규약은 `CLAUDE.md`, 설계는 `docs/BLUEPRINT.md`, 계획·Gate는 `docs/MIGRATION_PLAN.md`.
+> 마지막 갱신 2026-12-07 (카이로스 관리자 개편 이식 2/3: 신청 확인과 연락 처리) · 규약은 `CLAUDE.md`, 설계는 `docs/BLUEPRINT.md`, 계획·Gate는 `docs/MIGRATION_PLAN.md`.
 
 ## 1. 프로젝트와 현재 상태
 
@@ -135,6 +135,7 @@ tests/{unit,integration,e2e,visual}/      docs/{contracts,decisions,reports,evid
 - P8-동일화 PR-B: 강사 직책, 강좌 운영기간·담당·상세, 설명회 상세·안내·노출 순서를 추가했다. 공개 설명회는 지점별 묶음 대신 한 목록이다.
 - 신규 ASM-103·104, ASM-044 해소 및 ASM-071 대체 기록은 `docs/reports/open-questions.md`에 있다.
 - 마이그레이션 `20261207090000_p8_parity_fields`는 선택 칼럼만 더하며 기존 행을 바꾸지 않는다.
+- **카이로스 이식 2/3(관리자 업무 감사 [승인] A·B항)**: `CourseApplication`·`EventReservation`·`ConsultationApplication`·`InstructorApplication`·`SmsSubscription`에 `contactedAt`·`contactNote` 추가(마이그레이션 `20261207062501_add_contact_tracking`, ADD COLUMN만). 「들어온 신청 확인」을 `/admin/applications/course`(반별 명단) · `/admin/applications/event`(설명회 명단)로 분리했다. 두 명단은 이름·연락처를 가리지 않고 바로 보여 주며([승인] B항), 페이지 제한 없이 전체를 보여 주고 같은 반/설명회 안의 재신청을 이름+학교+연락처(설명회는 이름+연락처, 숫자만)로 묶어 "중복 N건" 배지로 펼쳐 본다. 반 이름("지점_강좌명_강의시간")은 목록·명단이 `formatCourseClassName` 하나를 같이 쓴다. 다섯 신청 종류 전부에 「연락함」 체크·메모(저장은 같은 버튼)와 「연락 안 한 것만」 필터를 더했고, 알림 신청은 학년으로 거른 연락처를 한 번에 복사하는 기능을 더했다(복사는 CSV 내보내기와 같은 등급으로 기록). 파기 실행은 `contactNote`도 함께 비운다. 기존 마스킹·「원문 보기」 경로(`/api/admin/applications` 계열, `listApplications`/`revealApplication`)는 테스트로 고정돼 있어 그대로 둔다.
 
 ## 6. 자주 쓰는 명령
 

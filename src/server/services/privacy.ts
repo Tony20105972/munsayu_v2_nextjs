@@ -289,6 +289,8 @@ export async function runPurge(options: {
           studentName: PURGED_PLACEHOLDER,
           guardianPhone: PURGED_PLACEHOLDER,
           schoolName: PURGED_PLACEHOLDER,
+          // 연락 메모에 이름·연락처가 적혀 있을 수 있어 함께 비운다. (항목 6)
+          contactNote: null,
           purgedAt: now,
         },
       });
@@ -297,6 +299,7 @@ export async function runPurge(options: {
         data: {
           name: PURGED_PLACEHOLDER,
           phone: PURGED_PLACEHOLDER,
+          contactNote: null,
           purgedAt: now,
         },
       });
@@ -306,6 +309,7 @@ export async function runPurge(options: {
           guardianName: PURGED_PLACEHOLDER,
           guardianPhone: PURGED_PLACEHOLDER,
           inquiry: null,
+          contactNote: null,
           purgedAt: now,
         },
       });
@@ -322,6 +326,7 @@ export async function runPurge(options: {
           coachingDetail: null,
           resumeFilename: PURGED_PLACEHOLDER,
           portfolioFilename: null,
+          contactNote: null,
           purgedAt: now,
         },
       });
@@ -331,6 +336,7 @@ export async function runPurge(options: {
           studentName: PURGED_PLACEHOLDER,
           schoolName: PURGED_PLACEHOLDER,
           guardianPhone: PURGED_PLACEHOLDER,
+          contactNote: null,
           purgedAt: now,
         },
       });

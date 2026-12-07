@@ -9,10 +9,13 @@ import {
   AdminTableScroll,
 } from "@/components/admin/ui";
 import { AdminInlineForm } from "@/components/admin/forms";
+import { ContactCheckForm } from "@/components/admin/contact-check";
 import { RevealDialogButton } from "@/components/admin/reveal-dialog";
 import {
+  copySmsSubscriptionPhonesAction,
   deleteSmsSubscriptionsAction,
   revealSmsSubscriptionAction,
+  setSmsSubscriptionContactAction,
 } from "@/lib/actions/admin-intake";
 import type { AdminSmsSubscriptionRow } from "@/lib/contracts";
 import { formatDateTime } from "@/lib/view-models";
@@ -89,13 +92,16 @@ export function SmsSubscriptionsTable({
                 신청일시
               </th>
               <th scope="col" className={ADMIN_TH_CLASS}>
+                연락
+              </th>
+              <th scope="col" className={ADMIN_TH_CLASS}>
                 관리
               </th>
             </tr>
           </thead>
           <tbody>
             {rows.length === 0 ? (
-              <AdminEmptyRow colSpan={7} label="조건에 맞는 알림 신청이 없습니다." />
+              <AdminEmptyRow colSpan={8} label="조건에 맞는 알림 신청이 없습니다." />
             ) : (
               rows.map((row) => (
                 <tr key={row.id}>
@@ -121,6 +127,14 @@ export function SmsSubscriptionsTable({
                   <td className={ADMIN_TD_CLASS}>{row.maskedSchoolName}</td>
                   <td className={ADMIN_TD_CLASS}>{row.maskedGuardianPhone}</td>
                   <td className={ADMIN_TD_CLASS}>{formatDateTime(row.appliedAt)}</td>
+                  <td className={ADMIN_TD_CLASS}>
+                    <ContactCheckForm
+                      action={setSmsSubscriptionContactAction}
+                      hiddenFields={{ id: row.id }}
+                      contacted={Boolean(row.contactedAt)}
+                      note={row.contactNote}
+                    />
+                  </td>
                   <td className={ADMIN_TD_CLASS}>
                     <RevealDialogButton
                       action={revealSmsSubscriptionAction}
@@ -150,5 +164,59 @@ export function SmsSubscriptionsTable({
         </table>
       </AdminTableScroll>
     </div>
+  );
+}
+
+/**
+ * 관리자 업무 감사 [승인] B항 — 지금 보기 조건(학년 등)으로 거른 결과의
+ * 연락처를 한 번에 클립보드로 복사한다. 복사도 CSV 내보내기와 같은 등급으로
+ * 기록에 남긴다.
+ */
+export function CopySmsPhonesButton({
+  hiddenFields,
+}: {
+  hiddenFields: Record<string, string>;
+}) {
+  const [pending, setPending] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+
+  async function copy() {
+    setPending(true);
+    setMessage(null);
+    const formData = new FormData();
+    for (const [name, value] of Object.entries(hiddenFields)) {
+      formData.append(name, value);
+    }
+    const result = await copySmsSubscriptionPhonesAction(formData);
+    setPending(false);
+
+    if (!result.ok) {
+      setMessage(result.message);
+      return;
+    }
+    if (result.data.count === 0) {
+      setMessage("조건에 맞는 연락처가 없습니다.");
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(result.data.phones.join("\n"));
+      setMessage(`${result.data.count}건의 연락처를 복사했습니다.`);
+    } catch {
+      setMessage("복사하지 못했습니다. 브라우저 권한을 확인해 주세요.");
+    }
+  }
+
+  return (
+    <span className="flex items-center gap-2">
+      <button
+        type="button"
+        disabled={pending}
+        onClick={() => void copy()}
+        className="rounded-md border border-accent/60 bg-accent/10 px-3 py-2 text-sm font-bold text-ink hover:bg-accent/20 disabled:cursor-not-allowed disabled:opacity-60"
+      >
+        {pending ? "복사 중…" : "연락처 한 번에 복사"}
+      </button>
+      {message ? <span role="status" className="text-xs text-muted">{message}</span> : null}
+    </span>
   );
 }

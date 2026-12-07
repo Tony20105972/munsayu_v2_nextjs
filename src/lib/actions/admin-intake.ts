@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import type { ActionResult } from "@/lib/action-result";
 import {
+  applicationContactSchema,
   consultationDeleteSchema,
   consultationStatusChangeSchema,
   consultationTypeUpsertSchema,
@@ -15,6 +16,8 @@ import {
   noticeUpsertSchema,
   siteSettingsSchema,
   smsSubscriptionDeleteSchema,
+  smsSubscriptionExportSchema,
+  type SmsPhoneCopyResult,
 } from "@/lib/contracts";
 import {
   failure,
@@ -31,6 +34,7 @@ import {
   deactivateConsultationType,
   deleteConsultationApplications,
   revealConsultationApplication,
+  setConsultationContact,
   upsertConsultationType,
   type RevealedConsultation,
 } from "@/server/services/consultations";
@@ -38,6 +42,7 @@ import {
   changeInstructorApplicationStatus,
   deleteInstructorApplications,
   revealInstructorApplication,
+  setInstructorApplicationContact,
   upsertInstructorStatusOption,
   type RevealedInstructorApplication,
 } from "@/server/services/instructor-applications";
@@ -49,8 +54,10 @@ import {
   upsertNotice,
 } from "@/server/services/notices-admin";
 import {
+  copySmsSubscriptionPhones,
   deleteSmsSubscriptions,
   revealSmsSubscription,
+  setSmsSubscriptionContact,
   type RevealedSmsSubscription,
 } from "@/server/services/sms-subscriptions";
 import { updateSiteSettings } from "@/server/services/settings";
@@ -134,6 +141,29 @@ export async function revealConsultationAction(
   }
 }
 
+/** 관리자 업무 감사 [승인] A항 — 연락 체크·메모. */
+export async function setConsultationContactAction(
+  formData: FormData,
+): Promise<ActionResult> {
+  try {
+    await requireAdminFromCookies();
+    const raw = formEntries(formData);
+    const parsed = parseInput(applicationContactSchema, {
+      ...raw,
+      kind: "consultation",
+      contacted: readBoolean(raw, "contacted"),
+      note: raw.note || null,
+    });
+    if (!parsed.ok) return parsed.failure;
+
+    await setConsultationContact(parsed.value);
+    revalidateAdmin("/admin/consultations");
+    return success();
+  } catch (error) {
+    return toFailure(error);
+  }
+}
+
 export async function upsertConsultationTypeAction(
   formData: FormData,
 ): Promise<ActionResult> {
@@ -209,6 +239,48 @@ export async function revealSmsSubscriptionAction(
   }
 }
 
+/** 관리자 업무 감사 [승인] A항 — 연락 체크·메모. */
+export async function setSmsSubscriptionContactAction(
+  formData: FormData,
+): Promise<ActionResult> {
+  try {
+    await requireAdminFromCookies();
+    const raw = formEntries(formData);
+    const parsed = parseInput(applicationContactSchema, {
+      ...raw,
+      kind: "sms",
+      contacted: readBoolean(raw, "contacted"),
+      note: raw.note || null,
+    });
+    if (!parsed.ok) return parsed.failure;
+
+    await setSmsSubscriptionContact(parsed.value);
+    revalidateAdmin("/admin/sms-subscriptions");
+    return success();
+  } catch (error) {
+    return toFailure(error);
+  }
+}
+
+/**
+ * 관리자 업무 감사 [승인] B항 — 학년으로 거른 결과의 연락처를 한 번에 복사한다.
+ * 클립보드 복사는 클라이언트에서 하고, 여기서는 원문 연락처 목록만 돌려준다.
+ */
+export async function copySmsSubscriptionPhonesAction(
+  formData: FormData,
+): Promise<ActionResult<SmsPhoneCopyResult>> {
+  try {
+    const admin = await requireAdminFromCookies();
+    const raw = formEntries(formData);
+    const parsed = parseInput(smsSubscriptionExportSchema, raw);
+    if (!parsed.ok) return parsed.failure;
+
+    return success(await copySmsSubscriptionPhones(admin.id, parsed.value));
+  } catch (error) {
+    return toFailure(error);
+  }
+}
+
 /* ------------------------------------------------------------------ */
 /* AD-011 강사지원관리                                                  */
 /* ------------------------------------------------------------------ */
@@ -259,6 +331,29 @@ export async function revealInstructorApplicationAction(
     if (!id.success) return failure("지원서를 찾을 수 없습니다.");
 
     return success(await revealInstructorApplication(admin.id, id.data));
+  } catch (error) {
+    return toFailure(error);
+  }
+}
+
+/** 관리자 업무 감사 [승인] A항 — 연락 체크·메모. */
+export async function setInstructorApplicationContactAction(
+  formData: FormData,
+): Promise<ActionResult> {
+  try {
+    await requireAdminFromCookies();
+    const raw = formEntries(formData);
+    const parsed = parseInput(applicationContactSchema, {
+      ...raw,
+      kind: "instructor",
+      contacted: readBoolean(raw, "contacted"),
+      note: raw.note || null,
+    });
+    if (!parsed.ok) return parsed.failure;
+
+    await setInstructorApplicationContact(parsed.value);
+    revalidateAdmin("/admin/instructor-applications");
+    return success();
   } catch (error) {
     return toFailure(error);
   }

@@ -188,10 +188,18 @@ export const applicationFilterSchema = paginationSchema.extend({
 export type ApplicationFilterInput = z.infer<typeof applicationFilterSchema>;
 
 /** CSV 내보내기는 목록 필터와 같은 조건을 받고 감사기록을 남긴다. (AD-013, ASM-006) */
-export const applicationExportSchema = applicationFilterSchema.omit({
-  page: true,
-  pageSize: true,
-});
+export const applicationExportSchema = applicationFilterSchema
+  .omit({
+    page: true,
+    pageSize: true,
+  })
+  .extend({
+    /** 명단 화면의 「중복 포함해서 보기」와 같은 값. 기본은 첫 신청 1건만 낸다. */
+    includeDuplicates: z
+      .enum(["0", "1"])
+      .default("0")
+      .transform((value) => value === "1"),
+  });
 export type ApplicationExportInput = z.infer<typeof applicationExportSchema>;
 
 /** 마스킹 상태의 단건 상세 조회. 원문 조회(reveal)와 달리 감사기록을 남기지 않는다. */
@@ -296,6 +304,54 @@ export type AdminApplicationList = {
   pageSize: number;
 };
 
+/**
+ * 강좌 반별 명단·설명회 명단의 원문(마스킹 안 함) 1건.
+ * 이 명단은 이름·연락처를 가리지 않고 바로 보여 준다(관리자 업무 감사 [승인] B항).
+ * 명단을 열 때마다 서버가 PII 조회 기록을 남긴다.
+ */
+export type AdminApplicationDetailRow = {
+  kind: "course" | "event";
+  id: string;
+  /** 같은 반·같은 설명회 안에서만 중복을 묶기 위한 화면 전용 식별자(courseId/eventId). */
+  applicationGroupId: string;
+  name: string;
+  phone: string;
+  schoolName: string | null;
+  status: (typeof APPLICATION_STATUSES)[number];
+  title: string;
+  campusName: string | null;
+  grade: string;
+  department: string | null;
+  attendeeCount: number | null;
+  appliedAt: string;
+  purgeEligibleAt: string | null;
+  contactedAt: string | null;
+  contactNote: string | null;
+};
+
+export type AdminApplicationDetailList = {
+  items: AdminApplicationDetailRow[];
+  total: number;
+};
+
+/** 관리자 업무 감사 [승인] A항 — 신청·예약·상담·강사지원·알림신청 공통 연락 체크·메모. */
+export const APPLICATION_CONTACT_KINDS = [
+  "course",
+  "event",
+  "consultation",
+  "instructor",
+  "sms",
+] as const;
+export type ApplicationContactKind = (typeof APPLICATION_CONTACT_KINDS)[number];
+
+export const applicationContactSchema = z.object({
+  kind: z.enum(APPLICATION_CONTACT_KINDS),
+  id: cuidLikeIdSchema,
+  contacted: z.coerce.boolean(),
+  note: z.string().trim().max(200).nullable().default(null),
+});
+export type ApplicationContactInput = z.infer<typeof applicationContactSchema>;
+
 /** AD-005 설명회 집계: 예약 건수와 참석 인원 합계를 따로 센다. (EV-ADM-03) */
 export type EventReservationTotals = {
   eventId: string;
@@ -332,6 +388,8 @@ export const consultationFilterSchema = paginationSchema.extend({
   consultationTypeId: cuidLikeIdSchema.optional(),
   from: z.coerce.date().optional(),
   to: z.coerce.date().optional(),
+  /** 관리자 업무 감사 [승인] A항 — 「연락 안 한 것만」 필터. */
+  uncontactedOnly: z.coerce.boolean().optional(),
 });
 export type ConsultationFilterInput = z.infer<typeof consultationFilterSchema>;
 
@@ -377,6 +435,8 @@ export const instructorApplicationFilterSchema = paginationSchema.extend({
   status: z.string().trim().max(20).optional(),
   from: z.coerce.date().optional(),
   to: z.coerce.date().optional(),
+  /** 관리자 업무 감사 [승인] A항 — 「연락 안 한 것만」 필터. */
+  uncontactedOnly: z.coerce.boolean().optional(),
 });
 export type InstructorApplicationFilterInput = z.infer<
   typeof instructorApplicationFilterSchema
@@ -467,6 +527,8 @@ export const smsSubscriptionFilterSchema = paginationSchema.extend({
   grade: elementaryGradeSchema.optional(),
   from: z.coerce.date().optional(),
   to: z.coerce.date().optional(),
+  /** 관리자 업무 감사 [승인] A항 — 「연락 안 한 것만」 필터. */
+  uncontactedOnly: z.coerce.boolean().optional(),
 });
 export type SmsSubscriptionFilterInput = z.infer<typeof smsSubscriptionFilterSchema>;
 
@@ -525,6 +587,8 @@ export type AdminConsultationRow = {
   status: ConsultationStatusValue;
   appliedAt: string;
   purgeEligibleAt: string | null;
+  contactedAt: string | null;
+  contactNote: string | null;
 };
 
 export type AdminConsultationList = {
@@ -548,6 +612,8 @@ export type AdminInstructorApplicationRow = {
   status: string;
   appliedAt: string;
   purgeEligibleAt: string | null;
+  contactedAt: string | null;
+  contactNote: string | null;
 };
 
 export type AdminInstructorApplicationList = {
@@ -583,6 +649,8 @@ export type AdminSmsSubscriptionRow = {
   maskedGuardianPhone: string;
   appliedAt: string;
   purgeEligibleAt: string | null;
+  contactedAt: string | null;
+  contactNote: string | null;
 };
 
 export type AdminSmsSubscriptionList = {
@@ -590,4 +658,13 @@ export type AdminSmsSubscriptionList = {
   total: number;
   page: number;
   pageSize: number;
+};
+
+/**
+ * 관리자 업무 감사 [승인] B항 — 학년으로 거른 알림 신청의 연락처를 한 번에 복사한다.
+ * 복사는 CSV 내보내기와 같은 등급으로 기록에 남긴다.
+ */
+export type SmsPhoneCopyResult = {
+  phones: string[];
+  count: number;
 };

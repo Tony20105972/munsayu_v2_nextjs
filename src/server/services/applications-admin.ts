@@ -4,8 +4,11 @@ import {
   maskName,
   maskPhone,
   maskSchoolName,
+  type AdminApplicationDetailList,
+  type AdminApplicationDetailRow,
   type AdminApplicationList,
   type AdminApplicationRow,
+  type ApplicationContactInput,
   type ApplicationExportInput,
   type ApplicationFilterInput,
   type ApplicationRevealInput,
@@ -20,6 +23,7 @@ import { summarizeFilter, writeAuditLog } from "@/server/services/audit";
 
 type CourseWhere = Prisma.CourseApplicationWhereInput;
 type EventWhere = Prisma.EventReservationWhereInput;
+type ApplicationFilterLike = ApplicationFilterInput | ApplicationExportInput;
 
 function dateRange(
   from: Date | undefined,
@@ -29,7 +33,7 @@ function dateRange(
   return { ...(from ? { gte: from } : {}), ...(to ? { lte: to } : {}) };
 }
 
-function courseWhere(filter: ApplicationExportInput): CourseWhere {
+function courseWhere(filter: ApplicationFilterLike): CourseWhere {
   const createdAt = dateRange(filter.from, filter.to);
   return {
     ...(filter.courseId ? { courseId: filter.courseId } : {}),
@@ -40,7 +44,7 @@ function courseWhere(filter: ApplicationExportInput): CourseWhere {
   };
 }
 
-function eventWhere(filter: ApplicationExportInput): EventWhere {
+function eventWhere(filter: ApplicationFilterLike): EventWhere {
   const createdAt = dateRange(filter.from, filter.to);
   return {
     ...(filter.eventId ? { eventId: filter.eventId } : {}),
@@ -52,7 +56,7 @@ function eventWhere(filter: ApplicationExportInput): EventWhere {
 }
 
 /** 감사기록에 쓰는 필터 요약. 값은 넣지 않고 쓰인 필터 이름만 넣는다. (AD-013) */
-function filterNames(filter: ApplicationExportInput): Record<string, unknown> {
+function filterNames(filter: ApplicationFilterLike): Record<string, unknown> {
   return {
     kind: filter.kind,
     campusId: filter.campusId,
@@ -134,6 +138,124 @@ export async function listApplications(
   }));
 
   return { items, total, page: filter.page, pageSize: filter.pageSize };
+}
+
+/**
+ * 강좌 반별 명단·설명회 명단. 이름·연락처를 가리지 않고 **전체**를 한 화면에서
+ * 보여 준다(관리자 업무 감사 [승인] B항, 항목 2·3·4). 페이지가 아니라 필터 결과
+ * 전체를 돌려주며, 화면의 중복 묶기·「연락 안 한 것만」 필터는 이 전체 목록
+ * 위에서 클라이언트가 계산한다. 이 조회를 열 때마다 PII 조회 기록을 남긴다.
+ */
+export async function listDetailedApplications(
+  actorUserId: string,
+  filter: ApplicationFilterInput,
+): Promise<AdminApplicationDetailList> {
+  if (filter.kind === "course") {
+    const where = courseWhere(filter);
+    const [total, rows] = await Promise.all([
+      db.courseApplication.count({ where }),
+      db.courseApplication.findMany({
+        where,
+        // 생성 시각이 같은 경우에도(일괄 저장 등) 중복 대표가 흔들리지 않도록 id로 2차 정렬한다.
+        orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+        include: {
+          course: { select: { title: true, campus: { select: { name: true } } } },
+        },
+      }),
+    ]);
+
+    const items: AdminApplicationDetailRow[] = rows.map((row) => ({
+      kind: "course",
+      id: row.id,
+      applicationGroupId: row.courseId,
+      name: row.studentName,
+      phone: row.guardianPhone,
+      schoolName: row.schoolName,
+      status: row.status,
+      title: row.course.title,
+      campusName: row.course.campus.name,
+      grade: row.grade,
+      department: row.department,
+      attendeeCount: null,
+      appliedAt: row.createdAt.toISOString(),
+      purgeEligibleAt: row.purgeEligibleAt?.toISOString() ?? null,
+      contactedAt: row.contactedAt?.toISOString() ?? null,
+      contactNote: row.contactNote,
+    }));
+
+    await writeAuditLog({
+      actorUserId,
+      action: "PII_VIEW",
+      resourceType: "CourseApplicationList",
+      filterSummary: summarizeFilter(filterNames(filter), total),
+    });
+    return { items, total };
+  }
+
+  const where = eventWhere(filter);
+  const [total, rows] = await Promise.all([
+    db.eventReservation.count({ where }),
+    db.eventReservation.findMany({
+      where,
+      // 생성 시각이 같은 경우에도(일괄 저장 등) 중복 대표가 흔들리지 않도록 id로 2차 정렬한다.
+      orderBy: [{ createdAt: "desc" }, { id: "asc" }],
+      include: {
+        event: { select: { title: true, campus: { select: { name: true } } } },
+      },
+    }),
+  ]);
+
+  const items: AdminApplicationDetailRow[] = rows.map((row) => ({
+    kind: "event",
+    id: row.id,
+    applicationGroupId: row.eventId,
+    name: row.studentName ?? row.name,
+    phone: row.phone,
+    schoolName: null,
+    status: row.status,
+    title: row.event.title,
+    campusName: row.event.campus?.name ?? null,
+    grade: row.grade,
+    department: null,
+    attendeeCount: row.attendeeCount,
+    appliedAt: row.createdAt.toISOString(),
+    purgeEligibleAt: row.purgeEligibleAt?.toISOString() ?? null,
+    contactedAt: row.contactedAt?.toISOString() ?? null,
+    contactNote: row.contactNote,
+  }));
+
+  await writeAuditLog({
+    actorUserId,
+    action: "PII_VIEW",
+    resourceType: "EventReservationList",
+    filterSummary: summarizeFilter(filterNames(filter), total),
+  });
+  return { items, total };
+}
+
+/** 관리자 업무 감사 [승인] A항 — 강좌·설명회 신청의 연락 체크·메모를 저장한다. */
+export async function setApplicationContact(
+  input: ApplicationContactInput & { kind: "course" | "event" },
+): Promise<void> {
+  const data = {
+    contactedAt: input.contacted ? new Date() : null,
+    contactNote: input.note,
+  };
+  if (input.kind === "course") {
+    const existing = await db.courseApplication.findUnique({
+      where: { id: input.id },
+      select: { id: true },
+    });
+    if (!existing) throw notFound();
+    await db.courseApplication.update({ where: { id: input.id }, data });
+    return;
+  }
+  const existing = await db.eventReservation.findUnique({
+    where: { id: input.id },
+    select: { id: true },
+  });
+  if (!existing) throw notFound();
+  await db.eventReservation.update({ where: { id: input.id }, data });
 }
 
 export type RevealedApplication = {
@@ -236,15 +358,43 @@ function exportDate(value: Date): string {
   }).format(value);
 }
 
+/**
+ * 이름·학교는 원문 그대로, 전화번호만 숫자로 정규화해 같은 반·같은 설명회
+ * 안의 재신청(중복)을 묶는다. 중복 대표는 가장 먼저 신청한 행이다. (항목 2)
+ */
+function deduplicateByApplicant<TRow extends { id: string }>(
+  rows: readonly TRow[],
+  fields: (row: TRow) => [groupId: string, name: string, schoolName: string, phone: string],
+  appliedAt: (row: TRow) => Date,
+): TRow[] {
+  const representatives = new Map<string, TRow>();
+  for (const row of rows) {
+    const [groupId, name, schoolName, phone] = fields(row);
+    const key = [groupId, name, schoolName, phone.replace(/[^0-9]/g, "")].join(" ");
+    const current = representatives.get(key);
+    // 신청 시각이 같으면(일괄 저장 등) id로 가려 대표를 안정적으로 고른다.
+    const isEarlier =
+      !current ||
+      appliedAt(row).getTime() < appliedAt(current).getTime() ||
+      (appliedAt(row).getTime() === appliedAt(current).getTime() && row.id < current.id);
+    if (isEarlier) {
+      representatives.set(key, row);
+    }
+  }
+  return [...representatives.values()];
+}
+
 /** 현재 필터 결과를 한글 머리글·문자열 연락처로 된 단일 엑셀 시트로 만든다. */
 export async function exportApplicationsXlsx(actorUserId: string, filter: ApplicationExportInput): Promise<XlsxExportResult> {
   let rows: string[][];
   if (filter.kind === "course") {
-    const data = await takeForExport((take) => db.courseApplication.findMany({ where: courseWhere(filter), orderBy: { createdAt: "desc" }, take, include: { course: { select: { title: true, campus: { select: { name: true } } } } } }));
+    const data0 = await takeForExport((take) => db.courseApplication.findMany({ where: courseWhere(filter), orderBy: { createdAt: "desc" }, take, include: { course: { select: { title: true, campus: { select: { name: true } } } } } }));
+    const data = filter.includeDuplicates ? data0 : deduplicateByApplicant(data0, (row) => [row.courseId, row.studentName, row.schoolName, row.guardianPhone], (row) => row.createdAt).sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
     rows = [["구분", "신청 ID", "지점", "강좌", "학생 이름", "보호자 연락처", "학교", "과정", "학년", "상태", "신청 일시"], ...data.map((row) => ["강좌", row.id, row.course.campus.name, row.course.title, row.studentName, row.guardianPhone, row.schoolName, row.department, row.grade, row.status, exportDate(row.createdAt)])];
   } else {
-    const data = await takeForExport((take) => db.eventReservation.findMany({ where: eventWhere(filter), orderBy: { createdAt: "desc" }, take, include: { event: { select: { title: true, campus: { select: { name: true } } } } } }));
-    rows = [["구분", "예약 ID", "지점", "설명회", "이름", "연락처", "학년", "참석 인원", "상태", "신청 일시"], ...data.map((row) => ["설명회", row.id, row.event.campus?.name ?? "", row.event.title, row.name, row.phone, row.grade, String(row.attendeeCount), row.status, exportDate(row.createdAt)])];
+    const data0 = await takeForExport((take) => db.eventReservation.findMany({ where: eventWhere(filter), orderBy: { createdAt: "desc" }, take, include: { event: { select: { title: true, campus: { select: { name: true } } } } } }));
+    const data = filter.includeDuplicates ? data0 : deduplicateByApplicant(data0, (row) => [row.eventId, row.studentName ?? row.name, "", row.phone], (row) => row.createdAt).sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+    rows = [["구분", "예약 ID", "지점", "설명회", "이름", "연락처", "학년", "참석 인원", "상태", "신청 일시"], ...data.map((row) => ["설명회", row.id, row.event.campus?.name ?? "", row.event.title, row.studentName ?? row.name, row.phone, row.grade, String(row.attendeeCount), row.status, exportDate(row.createdAt)])];
   }
   const sheet = XLSX.utils.aoa_to_sheet(rows.map((row) => row.map((value) => ({ t: "s", v: value }))));
   sheet["!cols"] = rows[0].map((header) => ({ wch: Math.max(12, header.length + 4) }));

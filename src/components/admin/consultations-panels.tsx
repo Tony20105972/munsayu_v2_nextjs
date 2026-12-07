@@ -15,12 +15,14 @@ import {
   AdminInlineSelect,
   AdminTextField,
 } from "@/components/admin/fields";
+import { ContactCheckForm } from "@/components/admin/contact-check";
 import { RevealDialogButton } from "@/components/admin/reveal-dialog";
 import {
   changeConsultationStatusAction,
   deactivateConsultationTypeAction,
   deleteConsultationsAction,
   revealConsultationAction,
+  setConsultationContactAction,
   upsertConsultationTypeAction,
 } from "@/lib/actions/admin-intake";
 import {
@@ -104,13 +106,16 @@ export function ConsultationsTable({
                 처리 상태
               </th>
               <th scope="col" className={ADMIN_TH_CLASS}>
+                연락
+              </th>
+              <th scope="col" className={ADMIN_TH_CLASS}>
                 관리
               </th>
             </tr>
           </thead>
           <tbody>
             {rows.length === 0 ? (
-              <AdminEmptyRow colSpan={9} label="조건에 맞는 신청이 없습니다." />
+              <AdminEmptyRow colSpan={10} label="조건에 맞는 신청이 없습니다." />
             ) : (
               rows.map((row) => (
                 <tr key={row.id}>
@@ -147,6 +152,14 @@ export function ConsultationsTable({
                         defaultValue={row.status}
                       />
                     </AdminInlineForm>
+                  </td>
+                  <td className={ADMIN_TD_CLASS}>
+                    <ContactCheckForm
+                      action={setConsultationContactAction}
+                      hiddenFields={{ id: row.id }}
+                      contacted={Boolean(row.contactedAt)}
+                      note={row.contactNote}
+                    />
                   </td>
                   <td className={ADMIN_TD_CLASS}>
                     <RevealDialogButton

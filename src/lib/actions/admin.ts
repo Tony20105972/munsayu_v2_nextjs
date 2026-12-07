@@ -7,6 +7,7 @@ import {
   adminAccountDeleteSchema,
   adminPasswordResetSchema,
   changePasswordSchema,
+  applicationContactSchema,
   applicationRevealSchema,
   courseIntakeChangeSchema,
   courseDraftSchema,
@@ -36,6 +37,7 @@ import {
 import { requireAdminFromCookies } from "@/server/auth/server-component-session";
 import {
   revealApplication,
+  setApplicationContact,
   type RevealedApplication,
 } from "@/server/services/applications-admin";
 import {
@@ -554,6 +556,31 @@ export async function revealApplicationAction(
     if (!parsed.ok) return parsed.failure;
 
     return success(await revealApplication(admin.id, parsed.value));
+  } catch (error) {
+    return toFailure(error);
+  }
+}
+
+/** 관리자 업무 감사 [승인] A항 — 강좌·설명회 신청의 연락 체크·메모. */
+export async function setApplicationContactAction(
+  formData: FormData,
+): Promise<ActionResult> {
+  try {
+    await requireAdminFromCookies();
+    const raw = formEntries(formData);
+    const parsed = parseInput(applicationContactSchema, {
+      ...raw,
+      contacted: readBoolean(raw, "contacted"),
+      note: raw.note || null,
+    });
+    if (!parsed.ok) return parsed.failure;
+    if (parsed.value.kind !== "course" && parsed.value.kind !== "event") {
+      return failure("신청 종류를 확인해 주세요.");
+    }
+
+    await setApplicationContact({ ...parsed.value, kind: parsed.value.kind });
+    revalidateAdmin("/admin/applications/course", "/admin/applications/event");
+    return success();
   } catch (error) {
     return toFailure(error);
   }
