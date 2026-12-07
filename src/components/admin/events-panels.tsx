@@ -1,5 +1,8 @@
 "use client";
 
+import { InstructorPhotoField } from "@/components/admin/instructors-panels";
+import type { MediaChoice } from "@/components/admin/media-panels";
+
 import {
   AdminCheckboxField,
   AdminFieldGrid,
@@ -26,6 +29,7 @@ import {
 
 export type EventFormDefaults = {
   eventId?: string;
+  posterMediaId?: string | null;
   campusId: string | null;
   managementCode: string;
   title: string;
@@ -44,11 +48,13 @@ function EventFields({
   campusOptions,
   statusOptions,
   fieldErrors,
+  photoChoices,
 }: {
   defaults: EventFormDefaults;
   campusOptions: readonly AdminOption[];
   statusOptions: readonly AdminOption[];
   fieldErrors: Record<string, string[]>;
+  photoChoices: readonly MediaChoice[];
 }) {
   return (
     <AdminFieldGrid>
@@ -111,8 +117,9 @@ function EventFields({
         errors={fieldErrors.statusOptionId}
       />
       <div className="sm:col-span-2">
-        <AdminTextArea name="detailBody" label="상세 내용" hint="여러 줄로 입력할 수 있습니다." defaultValue={defaults.detailBody ?? ""} errors={fieldErrors.detailBody} />
+        <AdminTextArea name="detailBody" label="상세 내용" hint="첫 줄에 『대상: 초1, 초2』처럼 적으면 공개 화면 학년 칩으로 거를 수 있습니다(예비초·초1~초6)." defaultValue={defaults.detailBody ?? ""} errors={fieldErrors.detailBody} />
       </div>
+      <InstructorPhotoField name="posterMediaId" label="안내 이미지(포스터)" hint="목록 썸네일과 상세 화면 포스터로 쓰입니다. 세로 포스터를 권장합니다." choices={photoChoices} initialId={defaults.posterMediaId} />
       <div className="sm:col-span-2">
         <AdminTextArea name="noticeBody" label="안내 사항" hint="여러 줄로 입력할 수 있습니다." defaultValue={defaults.noticeBody ?? ""} errors={fieldErrors.noticeBody} />
       </div>
@@ -124,10 +131,12 @@ export function EventCreateForm({
   defaults,
   campusOptions,
   statusOptions,
+  photoChoices,
 }: {
   defaults: EventFormDefaults;
   campusOptions: readonly AdminOption[];
   statusOptions: readonly AdminOption[];
+  photoChoices: readonly MediaChoice[];
 }) {
   return (
     <AdminActionForm
@@ -143,6 +152,7 @@ export function EventCreateForm({
           campusOptions={campusOptions}
           statusOptions={statusOptions}
           fieldErrors={fieldErrors}
+          photoChoices={photoChoices}
         />
       )}
     </AdminActionForm>
@@ -153,10 +163,12 @@ export function EventEditForm({
   defaults,
   campusOptions,
   statusOptions,
+  photoChoices,
 }: {
   defaults: EventFormDefaults & { eventId: string };
   campusOptions: readonly AdminOption[];
   statusOptions: readonly AdminOption[];
+  photoChoices: readonly MediaChoice[];
 }) {
   return (
     <AdminActionForm
@@ -173,6 +185,7 @@ export function EventEditForm({
             campusOptions={campusOptions}
             statusOptions={statusOptions}
             fieldErrors={fieldErrors}
+            photoChoices={photoChoices}
           />
         </>
       )}

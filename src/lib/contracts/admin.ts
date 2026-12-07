@@ -29,6 +29,7 @@ export const managementCodeSchema = z.string().trim().min(1).max(30);
 
 export const eventUpsertSchema = z.object({
   campusId: cuidLikeIdSchema.nullable().default(null),
+  posterMediaId: cuidLikeIdSchema.nullable().default(null),
   managementCode: managementCodeSchema,
   title: z.string().trim().min(2).max(120),
   startsAt: z.coerce.date(),
@@ -44,6 +45,7 @@ export type EventUpsertInput = z.infer<typeof eventUpsertSchema>;
 /** 임시저장은 공개 전 작성본이므로 공개 필수값을 요구하지 않는다. */
 export const eventDraftSchema = z.object({
   campusId: cuidLikeIdSchema.nullable().default(null),
+  posterMediaId: cuidLikeIdSchema.nullable().default(null),
   managementCode: z.string().trim().max(30).default(""),
   title: z.string().trim().max(120).default(""),
   startsAt: z.coerce.date().nullable().default(null),

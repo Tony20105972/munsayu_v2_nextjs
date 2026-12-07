@@ -31,7 +31,7 @@ import {
 
 const BIO_HINT = "한 줄에 한 항목씩 적으면 공개 화면에서 목록으로 보입니다.";
 
-function InstructorPhotoField({ choices, initialId }: { choices: readonly MediaChoice[]; initialId?: string | null }) {
+export function InstructorPhotoField({ choices, initialId, name = "photoMediaId", label = "강사 사진", hint }: { choices: readonly MediaChoice[]; initialId?: string | null; name?: string; label?: string; hint?: string }) {
   const [selected, setSelected] = useState(initialId ?? "");
   const [uploaded, setUploaded] = useState<MediaChoice[]>([]);
   const [message, setMessage] = useState("");
@@ -52,14 +52,14 @@ function InstructorPhotoField({ choices, initialId }: { choices: readonly MediaC
     finally { setPending(false); }
   }
   return <div className="space-y-2 sm:col-span-2">
-    <span className="block font-bold">강사 사진</span>
+    <span className="block font-bold">{label}</span>{hint ? <p className="text-sm text-muted">{hint}</p> : null}
     <div className="rounded-md border border-dashed border-line p-4" onDragOver={(event) => event.preventDefault()} onDrop={(event) => { event.preventDefault(); void upload(event.dataTransfer.files[0]); }}>
       <p>사진을 끌어다 놓거나 파일을 선택하세요.</p>
       <input type="file" accept={MEDIA_FILE_INPUT_ACCEPT} disabled={pending} onChange={(event) => void upload(event.target.files?.[0])} className="mt-2 min-h-11 w-full" />
       {photo ? <img src={photo.url} alt={photo.alt} className="mt-2 h-32 w-24 object-cover" /> : null}
       <p role="status">{pending ? "사진을 올리는 중입니다." : message}</p>
     </div>
-    <label className="block">보관함에서 고르기 <select name="photoMediaId" value={selected} onChange={(event) => setSelected(event.target.value)} className="ml-2 min-h-11 rounded-md border border-line"><option value="">사진 없음(기본 이미지)</option>{allChoices.map((choice) => <option key={choice.id} value={choice.id}>{choice.filename}</option>)}</select></label>
+    <label className="block">보관함에서 고르기 <select name={name} value={selected} onChange={(event) => setSelected(event.target.value)} className="ml-2 min-h-11 rounded-md border border-line"><option value="">사진 없음(기본 이미지)</option>{allChoices.map((choice) => <option key={choice.id} value={choice.id}>{choice.filename}</option>)}</select></label>
   </div>;
 }
 

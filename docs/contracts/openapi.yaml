@@ -1127,6 +1127,7 @@ components:
       required: [managementCode, title, startsAt, statusOptionId]
       properties:
         campusId: { type: [string, "null"] }
+        posterMediaId: { type: [string, "null"] }
         managementCode: { type: string, maxLength: 30 }
         title: { type: string }
         startsAt: { type: string, format: date-time }

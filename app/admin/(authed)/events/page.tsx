@@ -20,6 +20,7 @@ import { formatDateTime } from "@/lib/view-models";
 import { getEventReservationTotals } from "@/server/services/applications-admin";
 import { listCampuses } from "@/server/services/courses";
 import { listAdminEvents, listEventStatusOptions } from "@/server/services/events";
+import { listMediaOptions } from "@/server/services/media";
 
 /**
  * AD-003 설명회 목록·추가 / AD-004 상태 변경 / AD-005 예약 집계.
@@ -42,10 +43,11 @@ function nextManagementCode(count: number): string {
 
 export default async function AdminEventsPage({ searchParams }: EventsPageProps) {
   const { campusId } = await searchParams;
-  const [campuses, statusOptions, events] = await Promise.all([
+  const [campuses, statusOptions, events, photoChoices] = await Promise.all([
     listCampuses(),
     listEventStatusOptions(),
     listAdminEvents(campusId ? { campusId } : {}),
+    listMediaOptions(),
   ]);
 
   const totals = await Promise.all(
@@ -217,6 +219,7 @@ export default async function AdminEventsPage({ searchParams }: EventsPageProps)
                           <div className="mt-3 w-72 rounded-md border border-line bg-canvas p-3 sm:w-[32rem]">
                             <p className="mb-3 text-muted">새 관리 코드와 날짜를 입력하고 상태를 확인해 주세요. 예약 내역은 복사되지 않습니다.</p>
                             <EventCreateForm
+                              photoChoices={photoChoices}
                               campusOptions={campusOptions}
                               statusOptions={statusSelectOptions}
                               defaults={{
@@ -249,6 +252,7 @@ export default async function AdminEventsPage({ searchParams }: EventsPageProps)
           </p>
         ) : (
           <EventCreateForm
+            photoChoices={photoChoices}
             defaults={createDefaults}
             campusOptions={campusOptions}
             statusOptions={statusSelectOptions}

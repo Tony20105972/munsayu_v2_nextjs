@@ -8,6 +8,25 @@
  */
 
 import { resolveInstructorPhoto, type ImageAsset } from "@/lib/images";
+import { ELEMENTARY_GRADES, type ElementaryGrade } from "@/lib/contracts/applications";
+
+export function splitEventTarget(detailBody: string | null): { grades: ElementaryGrade[]; body: string | null } {
+  if (!detailBody) return { grades: [], body: detailBody };
+  const lines = detailBody.split(/\r?\n/);
+  const match = lines[0].match(/^\s*대상\s*[:：]\s*(.*)$/);
+  if (!match) return { grades: [], body: detailBody };
+  const grades = match[1].split(/[,·/]/).map((value) => value.trim()).filter((value): value is ElementaryGrade => (ELEMENTARY_GRADES as readonly string[]).includes(value));
+  return { grades, body: lines.slice(1).join("\n") };
+}
+
+/** 「김민지 선생님, 정하은T」 같은 연사 글자를 이름만 남긴 목록으로 쪼갠다. */
+export function splitSpeakerNames(speaker: string | null): string[] {
+  if (!speaker) return [];
+  return speaker
+    .split(/[,·]/)
+    .map((value) => value.trim().replace(/\s*(선생님|원장님|T)$/, ""))
+    .filter((value) => value.length > 0);
+}
 
 const SEOUL = "Asia/Seoul";
 
@@ -303,6 +322,7 @@ type PublicEventLike = {
   noticeBody: string | null;
   statusLabel: string;
   isClosed: boolean;
+  posterMedia?: { src: string; alt: string } | null;
 };
 
 export type EventCardView = {
@@ -312,6 +332,8 @@ export type EventCardView = {
   venueName: string;
   title: string;
   startsAtText: string;
+  startsAt: string;
+  posterMedia: { src: string; alt: string } | null;
   /** 관리자가 직접 바꾸는 상태 이름 (ASM-001) */
   statusLabel: string;
   isClosed: boolean;
@@ -331,6 +353,8 @@ export function toEventCardView(event: PublicEventLike): EventCardView {
     venueName: event.venue ?? "장소 추후 안내",
     title: event.title,
     startsAtText: formatEventStartsAt(event.startsAt),
+    startsAt: event.startsAt,
+    posterMedia: event.posterMedia ?? null,
     statusLabel: event.statusLabel,
     isClosed: event.isClosed,
     speaker: event.speaker,
