@@ -32,6 +32,7 @@ describe("FM-001 강좌 신청 계약", () => {
       "초4",
       "초5",
       "초6",
+      "중1",
     ]);
   });
 
@@ -74,7 +75,7 @@ describe("FM-001 강좌 신청 계약", () => {
     expect(
       courseApplicationSchema.safeParse({ ...valid, department: "논술" }).success,
     ).toBe(false);
-    expect(courseApplicationSchema.safeParse({ ...valid, grade: "중1" }).success).toBe(
+    expect(courseApplicationSchema.safeParse({ ...valid, grade: "중2" }).success).toBe(
       false,
     );
   });

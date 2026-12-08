@@ -62,7 +62,7 @@ export function CourseReservationDialog({
       missing.department = ["희망 수강 과정을 선택해 주세요."];
     }
     if (grade === "") {
-      missing.grade = ["초등 학년을 선택해 주세요."];
+      missing.grade = ["학년을 선택해 주세요."];
     }
     if (Object.keys(missing).length > 0) {
       setFieldErrors(missing);
@@ -183,7 +183,7 @@ export function CourseReservationDialog({
 
             <RadioGroupField
               name="grade"
-              legend="초등 학년 선택"
+              legend="학년 선택"
               idPrefix={`${formId}-grade`}
               errorId={errorElementId(formId, "grade")}
               required

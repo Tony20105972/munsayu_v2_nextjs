@@ -18,7 +18,7 @@ export const COURSE_DEPARTMENTS = ["초등 문해력", "어휘·글쓰기", "진
 export const courseDepartmentSchema = z.enum(COURSE_DEPARTMENTS);
 export type CourseDepartment = (typeof COURSE_DEPARTMENTS)[number];
 
-/** 레거시 모달의 `초등 학년 선택` 라디오 값 7개. (EV-0006) */
+/** 초등~중1 학년 선택지. (EV-0006) */
 export const ELEMENTARY_GRADES = [
   "예비초",
   "초1",
@@ -27,6 +27,7 @@ export const ELEMENTARY_GRADES = [
   "초4",
   "초5",
   "초6",
+  "중1",
 ] as const;
 export const elementaryGradeSchema = z.enum(ELEMENTARY_GRADES);
 export type ElementaryGrade = (typeof ELEMENTARY_GRADES)[number];
