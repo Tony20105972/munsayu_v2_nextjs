@@ -18,7 +18,7 @@ import { db } from "@/server/db";
 import { takeForExport } from "@/server/lib/csv-export";
 import { notFound } from "@/server/errors";
 import { csvRows } from "@/server/lib/csv";
-import * as XLSX from "xlsx";
+import { buildClassdaySmsXlsx, type ClassdaySmsRow } from "@/server/lib/classday-sms-xlsx";
 import { summarizeFilter, writeAuditLog } from "@/server/services/audit";
 
 type CourseWhere = Prisma.CourseApplicationWhereInput;
@@ -351,12 +351,18 @@ export type CsvExportResult = {
 
 export type XlsxExportResult = { bytes: ArrayBuffer; rowCount: number; auditId: string };
 
-function exportDate(value: Date): string {
+export function exportDate(value: Date): string {
   return new Intl.DateTimeFormat("ko-KR", {
     timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit",
     hour: "2-digit", minute: "2-digit", hour12: false,
   }).format(value);
 }
+
+const EXPORT_STATUS_LABEL: Record<"PENDING" | "CONFIRMED" | "CANCELLED", string> = {
+  PENDING: "접수",
+  CONFIRMED: "확정",
+  CANCELLED: "취소",
+};
 
 /**
  * 이름·학교는 원문 그대로, 전화번호만 숫자로 정규화해 같은 반·같은 설명회
@@ -384,29 +390,68 @@ function deduplicateByApplicant<TRow extends { id: string }>(
   return [...representatives.values()];
 }
 
-/** 현재 필터 결과를 한글 머리글·문자열 연락처로 된 단일 엑셀 시트로 만든다. */
+/**
+ * 현재 필터 결과를 클래스데이 「문자관리 수신자」 업로드 양식 단일 시트로 만든다.
+ * A열 이름·B열 전화번호, C열부터는 문자 치환 변수다.
+ */
 export async function exportApplicationsXlsx(actorUserId: string, filter: ApplicationExportInput): Promise<XlsxExportResult> {
-  let rows: string[][];
+  let classdayRows: ClassdaySmsRow[];
+  let varNames: string[];
+  let rowCount: number;
+
   if (filter.kind === "course") {
+    varNames = ["학부모명", "학교", "학년", "지점", "강좌", "과정", "상태", "신청일시"];
     const data0 = await takeForExport((take) => db.courseApplication.findMany({ where: courseWhere(filter), orderBy: { createdAt: "desc" }, take, include: { course: { select: { title: true, campus: { select: { name: true } } } } } }));
     const data = filter.includeDuplicates ? data0 : deduplicateByApplicant(data0, (row) => [row.courseId, row.studentName, row.schoolName, row.guardianPhone], (row) => row.createdAt).sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
-    rows = [["구분", "신청 ID", "지점", "강좌", "학생 이름", "보호자 연락처", "학교", "과정", "학년", "상태", "신청 일시"], ...data.map((row) => ["강좌", row.id, row.course.campus.name, row.course.title, row.studentName, row.guardianPhone, row.schoolName, row.department, row.grade, row.status, exportDate(row.createdAt)])];
+    rowCount = data.length;
+    classdayRows = data.map((row) => ({
+      name: row.studentName,
+      phone: row.guardianPhone,
+      vars: {
+        // 강좌 신청은 학부모 이름을 받지 않는다.
+        학부모명: "",
+        학교: row.schoolName,
+        학년: row.grade,
+        지점: row.course.campus.name,
+        강좌: row.course.title,
+        과정: row.department,
+        상태: EXPORT_STATUS_LABEL[row.status],
+        신청일시: exportDate(row.createdAt),
+      },
+    }));
   } else {
+    varNames = ["학부모명", "학교", "학년", "지점", "설명회", "참석인원", "상태", "신청일시"];
     const data0 = await takeForExport((take) => db.eventReservation.findMany({ where: eventWhere(filter), orderBy: { createdAt: "desc" }, take, include: { event: { select: { title: true, campus: { select: { name: true } } } } } }));
     const data = filter.includeDuplicates ? data0 : deduplicateByApplicant(data0, (row) => [row.eventId, row.studentName ?? row.name, "", row.phone], (row) => row.createdAt).sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
-    rows = [["구분", "예약 ID", "지점", "설명회", "이름", "연락처", "학년", "참석 인원", "상태", "신청 일시"], ...data.map((row) => ["설명회", row.id, row.event.campus?.name ?? "", row.event.title, row.studentName ?? row.name, row.phone, row.grade, String(row.attendeeCount), row.status, exportDate(row.createdAt)])];
+    rowCount = data.length;
+    classdayRows = data.map((row) => ({
+      name: row.studentName ?? row.name,
+      phone: row.phone,
+      vars: {
+        // studentName이 있을 때만 보호자(name)가 학부모명이다. 설명회는 학교를 받지 않는다.
+        학부모명: row.studentName ? row.name : "",
+        학교: "",
+        학년: row.grade,
+        지점: row.event.campus?.name ?? "",
+        설명회: row.event.title,
+        참석인원: String(row.attendeeCount),
+        상태: EXPORT_STATUS_LABEL[row.status],
+        신청일시: exportDate(row.createdAt),
+      },
+    }));
   }
-  const sheet = XLSX.utils.aoa_to_sheet(rows.map((row) => row.map((value) => ({ t: "s", v: value }))));
-  sheet["!cols"] = rows[0].map((header) => ({ wch: Math.max(12, header.length + 4) }));
-  const book = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(book, sheet, filter.kind === "course" ? "강좌 신청" : "설명회 예약");
-  const audit = await writeAuditLog({ actorUserId, action: "CSV_EXPORT", resourceType: filter.kind === "course" ? "CourseApplication" : "EventReservation", filterSummary: summarizeFilter(filterNames(filter), rows.length - 1) });
-  return { bytes: XLSX.write(book, { type: "array", bookType: "xlsx" }) as ArrayBuffer, rowCount: rows.length - 1, auditId: audit.id };
+
+  const bytes = buildClassdaySmsXlsx({ rows: classdayRows, varNames });
+  const audit = await writeAuditLog({ actorUserId, action: "CSV_EXPORT", resourceType: filter.kind === "course" ? "CourseApplication" : "EventReservation", filterSummary: summarizeFilter(filterNames(filter), rowCount) });
+  return { bytes, rowCount, auditId: audit.id };
 }
 
 /**
  * AD-013 현재 필터 결과 **전체**를 CSV로 내보낸다. 페이지 범위가 아니다. (ASM-006)
  * 내보내기도 기록에 남기며, 기록에는 필터 이름과 건수만 담는다.
+ *
+ * 쓰지 않음 — 「엑셀로 받기」가 클래스데이 양식(`exportApplicationsXlsx`)으로 바뀌면서
+ * 이 함수를 호출하는 화면이 없다.
  */
 export async function exportApplicationsCsv(
   actorUserId: string,

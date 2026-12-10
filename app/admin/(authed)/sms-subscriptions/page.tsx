@@ -74,12 +74,15 @@ export default async function AdminSmsSubscriptionsPage({ searchParams }: PagePr
           href={`/api/admin/sms-subscriptions/export?${queryParams(filter).toString()}`}
           className="rounded-md border border-accent/60 bg-accent/10 px-3 py-2 text-sm font-bold text-ink hover:bg-accent/20"
         >
-          현재 조건 전체 CSV 내려받기
+          현재 조건 전체 엑셀로 받기
         </a>
         <CopySmsPhonesButton
           hiddenFields={Object.fromEntries(queryParams(filter).entries())}
         />
       </AdminPageHeading>
+      <p className="text-xs text-muted">
+        클래스데이 문자 수신자 양식으로 받습니다. 학부모명·학교 칸이 빈 곳은 채워서 올리세요.
+      </p>
 
       <AdminPanel title="보기 조건" headingId="sms-filter">
         <form
@@ -160,7 +163,7 @@ export default async function AdminSmsSubscriptionsPage({ searchParams }: PagePr
         headingId="sms-list"
       >
         <AuditNotice>
-          「원문 보기」와 「CSV 내려받기」는 기록에 남습니다. CSV 에는 가리지 않은
+          「원문 보기」와 「엑셀로 받기」는 기록에 남습니다. 엑셀 파일에는 가리지 않은
           이름·연락처가 들어 있으니 내려받은 파일을 공유하지 말아 주세요.
         </AuditNotice>
         <div className="mt-2">

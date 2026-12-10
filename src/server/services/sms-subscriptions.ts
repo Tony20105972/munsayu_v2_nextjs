@@ -17,6 +17,8 @@ import { db, isUniqueViolation } from "@/server/db";
 import { takeForExport } from "@/server/lib/csv-export";
 import { notFound } from "@/server/errors";
 import { csvRows } from "@/server/lib/csv";
+import { buildClassdaySmsXlsx } from "@/server/lib/classday-sms-xlsx";
+import { exportDate } from "@/server/services/applications-admin";
 import { summarizeFilter, writeAuditLog } from "@/server/services/audit";
 import {
   getRetentionSetting,
@@ -257,6 +259,56 @@ export async function deleteSmsSubscriptions(
   return { deleted: result.count };
 }
 
+/**
+ * AD-013 현재 필터 결과 전체를 클래스데이 「문자관리 수신자」 업로드 양식으로 내보낸다.
+ * A열 이름(학생)·B열 전화번호(보호자), 변수는 학부모명(빈칸)·학교·학년·신청일시다.
+ */
+export async function exportSmsSubscriptionsXlsx(
+  actorUserId: string,
+  filter: SmsSubscriptionExportInput,
+): Promise<{ bytes: ArrayBuffer; rowCount: number; auditId: string }> {
+  const rows = await takeForExport((take) =>
+    db.smsSubscription.findMany({
+      where: smsWhere(filter),
+      orderBy: { createdAt: "desc" },
+      take,
+    }),
+  );
+
+  const bytes = buildClassdaySmsXlsx({
+    rows: rows.map((row) => ({
+      name: row.studentName,
+      phone: row.guardianPhone,
+      vars: {
+        // 알림 신청은 학부모 이름을 받지 않는다.
+        학부모명: "",
+        학교: row.schoolName,
+        학년: row.grade,
+        신청일시: exportDate(row.createdAt),
+      },
+    })),
+    varNames: ["학부모명", "학교", "학년", "신청일시"],
+  });
+
+  const audit = await writeAuditLog({
+    actorUserId,
+    action: "CSV_EXPORT",
+    resourceType: "SmsSubscription",
+    filterSummary: summarizeFilter(
+      {
+        grade: filter.grade,
+        keyword: filter.keyword,
+        from: filter.from,
+        to: filter.to,
+      },
+      rows.length,
+    ),
+  });
+
+  return { bytes, rowCount: rows.length, auditId: audit.id };
+}
+
+/** 쓰지 않음 — 「엑셀로 받기」가 클래스데이 양식(`exportSmsSubscriptionsXlsx`)으로 바뀌면서 이 함수를 호출하는 화면이 없다. */
 export async function exportSmsSubscriptionsCsv(
   actorUserId: string,
   filter: SmsSubscriptionExportInput,
