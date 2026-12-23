@@ -64,6 +64,14 @@ export function SiteHeader() {
             <Link href="/admin" className="u-link">
               관리자
             </Link>
+            <a
+              href="https://munsayu-teacher-system-6g8o.vercel.app/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="u-link"
+            >
+              강사관리시스템
+            </a>
           </div>
         </div>
       </div>
@@ -187,6 +195,17 @@ export function SiteHeader() {
                 >
                   관리자
                 </Link>
+              </li>
+              <li>
+                <a
+                  href="https://munsayu-teacher-system-6g8o.vercel.app/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="u-link u-tap-target flex items-center py-1 text-sm font-bold text-ink hover:text-brand"
+                  onClick={closeAll}
+                >
+                  강사관리시스템
+                </a>
               </li>
             </ul>
           </div>
