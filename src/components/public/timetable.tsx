@@ -200,12 +200,12 @@ function CourseRow({ course, onOpen }: { course: CourseCardView; onOpen: () => v
           ) : null}
         </h3>
         <p className="mt-1 break-keep text-sm text-muted @5xl:hidden">
-          {course.instructor?.name ?? course.ownerLabel} · {day} {time} · 개강{" "}
-          {course.startDateText}
+          {course.instructor?.name ?? course.ownerLabel} · {day} {time} ·{" "}
+          {openingLabel(course.startDateText)}
         </p>
       </div>
       <p className="hidden text-right font-semibold @5xl:block">
-        개강 {course.startDateText}
+        {openingLabel(course.startDateText)}
       </p>
       <p className="hidden text-center @5xl:block">
         <small className="block text-sm text-muted">{day}</small>
@@ -291,8 +291,8 @@ function CourseDetail({
           ) : (
             course.ownerLabel
           )}{" "}
-          · {course.campusName} · {day} {time} · 개강 {course.startDateText} (
-          {course.periodText})
+          · {course.campusName} · {day} {time} · {openingLabel(course.startDateText)}
+          {course.startDateText.startsWith("개강일") ? null : ` (${course.periodText})`}
         </p>
         <section className="mt-7">
           <h3 className="font-extrabold">수업 소개</h3>
@@ -373,6 +373,11 @@ function FloatingActions({ onNotice }: { onNotice: () => void }) {
     </div>
   );
 }
+/** 개강일이 비어 있으면 「개강」을 두 번 쓰지 않는다. */
+function openingLabel(text: string): string {
+  return text.startsWith("개강일") ? text : `개강 ${text}`;
+}
+
 function splitSchedule(text: string): [string, string] {
   const matched = text.match(/^(.+?)(\s+(?:(?:오전|오후)\s*)?\d.*)$/);
   return matched ? [matched[1].trim(), matched[2].trim()] : [text, ""];
