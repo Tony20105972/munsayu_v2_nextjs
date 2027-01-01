@@ -71,7 +71,10 @@ describe("AD-003~005 설명회 관리", () => {
     expect((await updated.json()).managementCode).toBe("2027FIX");
 
     const deleted = await eventDelete(
-      makeRequest("DELETE", `/api/admin/events/${id}`, { cookie }),
+      makeRequest("DELETE", `/api/admin/events/${id}`, {
+        cookie,
+        headers: { "X-Confirm-Delete": "true" },
+      }),
       routeContext({ id }),
     );
     expect(deleted.status).toBe(200);

@@ -137,6 +137,10 @@ export const FOOTER_COLUMNS = [
 
 export const BUSINESS_INFO = {
   representative: "대표 : 유시내 | 개인정보관리책임자 : 오동준팀장(edunonsul@daum.net)",
-  registration: "사업자번호 : 385-86-03969 | 학원운영등록증번호: 제15526호",
+  registrations: [
+    { campus: "대치", text: "사업자번호 : 385-86-03969 | 학원운영등록증번호: 제15526호" },
+    // 분당: 사업자등록증(2026-11-09), 학원설립·운영등록증명서(2026-11-06)
+    { campus: "분당", text: "사업자번호 : 678-85-03393 | 학원운영등록증번호: 제7203호" },
+  ],
   copyright: "© 2026 MUNSAYU.COM ELEMENTARY LITERACY. All Rights Reserved.",
 } as const;

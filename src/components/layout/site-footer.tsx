@@ -126,7 +126,12 @@ export function SiteFooter() {
               </p>
             ))}
             <p className="mt-2">{BUSINESS_INFO.representative}</p>
-            <p>{BUSINESS_INFO.registration}</p>
+            {BUSINESS_INFO.registrations.map((item) => (
+              <p key={item.campus}>
+                <strong className="font-bold text-white/85">{item.campus} :</strong>{" "}
+                {item.text}
+              </p>
+            ))}
             <p className="mt-2 text-white/55">{BUSINESS_INFO.copyright}</p>
           </div>
         </div>

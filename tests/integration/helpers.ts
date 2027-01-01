@@ -1,3 +1,4 @@
+import * as XLSX from "xlsx";
 import { db } from "@/server/db";
 import { getMemoryMailAdapter } from "@/server/adapters/mail";
 import { getMemoryNotifyAdapter } from "@/server/adapters/notify";
@@ -244,4 +245,11 @@ export function eventReservationBody(
     idempotencyKey: newIdempotencyKey("event"),
     ...overrides,
   };
+}
+
+/** 클래스데이 양식 엑셀에서 머리글(4행)부터의 행만 꺼낸다. 1~3행은 안내 문구다. */
+export async function xlsxTable(response: Response): Promise<string[][]> {
+  const book = XLSX.read(await response.arrayBuffer(), { type: "array" });
+  const sheet = book.Sheets[book.SheetNames[0]];
+  return XLSX.utils.sheet_to_json<string[]>(sheet, { header: 1 }).slice(3);
 }

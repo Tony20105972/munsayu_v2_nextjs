@@ -19,6 +19,7 @@ import {
   memberCookie,
   resetDatabase,
   seedContent,
+  xlsxTable,
   type SeededContent,
 } from "./helpers";
 
@@ -91,13 +92,12 @@ describe("AD-013 개인정보 열람·내보내기·파기", () => {
       makeRequest("GET", "/api/admin/applications/export?kind=course", { cookie }),
     );
     expect(response.status).toBe(200);
-    expect(response.headers.get("Content-Type")).toContain("text/csv");
+    expect(response.headers.get("Content-Type")).toContain("spreadsheetml.sheet");
     expect(response.headers.get("Cache-Control")).toBe("no-store");
 
-    const csv = await response.text();
-    const lines = csv.split("\r\n");
-    expect(lines).toHaveLength(26);
-    expect(lines[0]).toContain("학생이름");
+    const rows = await xlsxTable(response);
+    expect(rows).toHaveLength(26);
+    expect(rows[0].slice(0, 2)).toEqual(["이름", "전화번호"]);
 
     const audit = await db.auditLog.findFirstOrThrow({
       where: { action: "CSV_EXPORT" },
@@ -116,8 +116,7 @@ describe("AD-013 개인정보 열람·내보내기·파기", () => {
         { cookie },
       ),
     );
-    const csv = await response.text();
-    expect(csv.split("\r\n")).toHaveLength(2);
+    expect(await xlsxTable(response)).toHaveLength(2);
 
     const audit = await db.auditLog.findFirstOrThrow({
       where: { action: "CSV_EXPORT" },

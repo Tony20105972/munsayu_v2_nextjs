@@ -23,7 +23,7 @@ export function Timetable({
   campus: Campus;
   coursePaths: readonly [string, string][];
 }) {
-  const courses = groups.flatMap((group) => group.courses);
+  const courses = useMemo(() => groups.flatMap((group) => group.courses), [groups]);
   const grades = [...new Set(courses.map((course) => course.gradeTitle))].sort(compareGradeTitles);
   const [grade, setGrade] = useState("전체");
   const [query, setQuery] = useState("");
