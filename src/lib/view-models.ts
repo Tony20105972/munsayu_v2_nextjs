@@ -264,7 +264,7 @@ export type CourseCardView = {
   instructor: {
     name: string;
     photo: ImageAsset;
-    href: "/sub/abouttch1" | "/sub/abouttch2";
+    href: "/sub/abouttch1" | "/sub/abouttch2" | "/sub/abouttch4";
   } | null;
   detailBody: string | null;
   intakeOpen: boolean;
@@ -294,7 +294,9 @@ export function matchInstructorByOwnerLabel(
     photo: resolveInstructorPhoto(instructor),
     href: instructor.teams.some((team) => team.teamName.includes("분당"))
       ? "/sub/abouttch2"
-      : "/sub/abouttch1",
+      : instructor.teams.some((team) => team.teamName.includes("동탄"))
+        ? "/sub/abouttch4"
+        : "/sub/abouttch1",
   };
 }
 

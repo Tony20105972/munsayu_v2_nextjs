@@ -118,7 +118,7 @@ function readBoolean(raw: Record<string, string>, key: string): boolean {
  */
 const PUBLIC_CONSENT_PATHS = [
   "/sub/schedule.n",
-  "/sub/schedule.g",
+  "/sub/schedule.g", "/sub/schedule.d",
   "/sub/Presentation",
 ] as const;
 
@@ -410,7 +410,7 @@ export async function createInstructorAction(
     if (!parsed.ok) return parsed.failure;
 
     await createInstructor(admin.id, parsed.value);
-    revalidateAdmin("/admin/instructors", "/sub/abouttch1", "/sub/abouttch2");
+    revalidateAdmin("/admin/instructors", "/sub/abouttch1", "/sub/abouttch2", "/sub/abouttch4");
     revalidatePath("/", "layout");
     return success();
   } catch (error) {
@@ -430,7 +430,7 @@ export async function updateInstructorAction(
     if (!parsed.ok) return parsed.failure;
 
     await updateInstructor(admin.id, instructorId.data, parsed.value);
-    revalidateAdmin("/admin/instructors", "/sub/abouttch1", "/sub/abouttch2");
+    revalidateAdmin("/admin/instructors", "/sub/abouttch1", "/sub/abouttch2", "/sub/abouttch4");
     revalidatePath("/", "layout");
     return success();
   } catch (error) {
@@ -447,7 +447,7 @@ export async function deleteInstructorAction(
     if (!instructorId.success) return failure("강사를 찾을 수 없습니다.");
 
     await deleteInstructor(instructorId.data);
-    revalidateAdmin("/admin/instructors", "/sub/abouttch1", "/sub/abouttch2");
+    revalidateAdmin("/admin/instructors", "/sub/abouttch1", "/sub/abouttch2", "/sub/abouttch4");
     revalidatePath("/", "layout");
     return success();
   } catch (error) {
@@ -479,7 +479,7 @@ export async function setTeamMembershipAction(
     if (!parsed.ok) return parsed.failure;
 
     await setTeamMembership(parsed.value);
-    revalidateAdmin("/admin/instructors", "/sub/abouttch1", "/sub/abouttch2");
+    revalidateAdmin("/admin/instructors", "/sub/abouttch1", "/sub/abouttch2", "/sub/abouttch4");
     revalidatePath("/", "layout");
     return success();
   } catch (error) {
@@ -499,7 +499,7 @@ export async function removeTeamMembershipAction(
     if (!parsed.ok) return parsed.failure;
 
     await removeTeamMembership(parsed.value.instructorId, parsed.value.teamId);
-    revalidateAdmin("/admin/instructors", "/sub/abouttch1", "/sub/abouttch2");
+    revalidateAdmin("/admin/instructors", "/sub/abouttch1", "/sub/abouttch2", "/sub/abouttch4");
     revalidatePath("/", "layout");
     return success();
   } catch (error) {
@@ -539,7 +539,7 @@ export async function createCourseAction(formData: FormData): Promise<ActionResu
     if (isDraft) await createCourseDraft(parsed.value);
     else
       await createCourse(parsed.value as import("@/lib/contracts").CourseUpsertInput);
-    revalidateAdmin("/admin/courses", "/admin", "/sub/schedule.n", "/sub/schedule.g");
+    revalidateAdmin("/admin/courses", "/admin", "/sub/schedule.n", "/sub/schedule.g", "/sub/schedule.d");
     revalidatePath("/", "layout");
     return success();
   } catch (error) {
@@ -566,7 +566,7 @@ export async function updateCourseAction(formData: FormData): Promise<ActionResu
         courseId.data,
         parsed.value as import("@/lib/contracts").CourseUpsertInput,
       );
-    revalidateAdmin("/admin/courses", "/sub/schedule.n", "/sub/schedule.g");
+    revalidateAdmin("/admin/courses", "/sub/schedule.n", "/sub/schedule.g", "/sub/schedule.d");
     revalidatePath("/", "layout");
     return success();
   } catch (error) {
@@ -585,7 +585,7 @@ export async function deleteCourseAction(formData: FormData): Promise<ActionResu
       admin.id,
       formData.get("deleteConfirmed") === "true",
     );
-    revalidateAdmin("/admin/courses", "/admin", "/sub/schedule.n", "/sub/schedule.g");
+    revalidateAdmin("/admin/courses", "/admin", "/sub/schedule.n", "/sub/schedule.g", "/sub/schedule.d");
     revalidatePath("/", "layout");
     return success();
   } catch (error) {
@@ -599,7 +599,7 @@ export async function saveCourseOrderAction(formData: FormData): Promise<ActionR
     const ids = orderedIds(formData);
     if (!ids) return failure("강좌 순서가 올바르지 않습니다.");
     await saveCourseOrder(ids);
-    revalidateAdmin("/admin/courses", "/sub/schedule.n", "/sub/schedule.g");
+    revalidateAdmin("/admin/courses", "/sub/schedule.n", "/sub/schedule.g", "/sub/schedule.d");
     revalidatePath("/", "layout");
     return success();
   } catch (error) {
@@ -662,7 +662,7 @@ export async function importTimetableAction(
         "/admin/courses",
         "/admin/timetable-import",
         "/sub/schedule.n",
-        "/sub/schedule.g",
+        "/sub/schedule.g", "/sub/schedule.d",
       );
       revalidatePath("/", "layout");
       return success(data);
@@ -685,7 +685,7 @@ export async function setCourseIntakeAction(formData: FormData): Promise<ActionR
     if (!parsed.ok) return parsed.failure;
 
     await setCourseIntake(parsed.value);
-    revalidateAdmin("/admin/courses", "/sub/schedule.n", "/sub/schedule.g");
+    revalidateAdmin("/admin/courses", "/sub/schedule.n", "/sub/schedule.g", "/sub/schedule.d");
     revalidatePath("/", "layout");
     return success();
   } catch (error) {

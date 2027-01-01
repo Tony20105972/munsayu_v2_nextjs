@@ -24,16 +24,17 @@ export const HOME_COUNSEL_HOURS =
   "상담 가능시간 : 월-금 14:00-22:00 / 토·일 08:30-22:00";
 
 export type Campus = {
-  id: "daechi" | "bundang";
+  id: "daechi" | "bundang" | "dongtan";
   /** 레거시 표기 그대로 */
   name: string;
   /** 설명회 목록에서 쓰는 표기 (phase1-presentation.yml) */
   venueName: string;
-  phone: string;
+  /** 전화번호를 아직 받지 못한 지점은 비워 둔다. */
+  phone?: string;
   /** 숫자만 남긴 tel: 링크 값 */
-  telHref: string;
+  telHref?: string;
   address: string;
-  timetablePath: "/sub/schedule.n" | "/sub/schedule.g";
+  timetablePath: "/sub/schedule.n" | "/sub/schedule.g" | "/sub/schedule.d";
 };
 
 export const CAMPUSES: readonly Campus[] = [
@@ -54,6 +55,13 @@ export const CAMPUSES: readonly Campus[] = [
     telHref: "tel:031-713-5972",
     address: "경기도 성남시 분당구 수내동 28-1 (내정로173번길1) 5층",
     timetablePath: "/sub/schedule.g",
+  },
+  {
+    id: "dongtan",
+    name: "동탄점",
+    venueName: "문사유 동탄점",
+    address: "경기도 화성시 청계동 534-1 (동탄대로시범길 148-54) 헤븐리원 1층",
+    timetablePath: "/sub/schedule.d",
   },
 ] as const;
 
@@ -93,6 +101,7 @@ export const MAIN_NAV = [
     items: [
       { label: "대치팀", href: "/sub/abouttch1" },
       { label: "분당팀", href: "/sub/abouttch2" },
+      { label: "동탄팀", href: "/sub/abouttch4" },
     ],
   },
   {
@@ -100,6 +109,7 @@ export const MAIN_NAV = [
     items: [
       { label: "대치본원", href: "/sub/schedule.n" },
       { label: "분당점", href: "/sub/schedule.g" },
+      { label: "동탄점", href: "/sub/schedule.d" },
     ],
   },
   {
@@ -131,6 +141,7 @@ export const FOOTER_COLUMNS = [
     links: [
       { label: "대치본원", href: "/sub/schedule.n" },
       { label: "분당점", href: "/sub/schedule.g" },
+      { label: "동탄점", href: "/sub/schedule.d" },
     ],
   },
 ] as const;

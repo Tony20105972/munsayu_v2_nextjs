@@ -38,6 +38,7 @@ type LocationDetail = {
 
 const DAECHI = CAMPUSES[0];
 const BUNDANG = CAMPUSES[1];
+const DONGTAN = CAMPUSES[2];
 
 const LOCATION_DETAILS: readonly LocationDetail[] = [
   {
@@ -86,6 +87,16 @@ const LOCATION_DETAILS: readonly LocationDetail[] = [
       },
     ],
     // 레거시 분당점 탭의 버스 표에는 머리글만 있고 줄이 없다. (EV-0015)
+    buses: [],
+  },
+  {
+    campus: DONGTAN,
+    mapQuery: "경기도 화성시 동탄대로시범길 148-54",
+    addressDetail: null,
+    nearbyBadge: null,
+    // 교통편 안내는 받는 대로 채운다.
+    walkingNotes: [],
+    subway: [],
     buses: [],
   },
 ];
@@ -173,13 +184,15 @@ export function LocationPanel({ campusId }: { campusId: Campus["id"] }) {
           </InfoCard>
         ) : null}
 
-        <InfoCard title="상담전화">
-          <p>
-            <a href={campus.telHref} className="font-bold text-brand hover:underline">
-              {campus.phone}
-            </a>
-          </p>
-        </InfoCard>
+        {campus.phone ? (
+          <InfoCard title="상담전화">
+            <p>
+              <a href={campus.telHref} className="font-bold text-brand hover:underline">
+                {campus.phone}
+              </a>
+            </p>
+          </InfoCard>
+        ) : null}
       </div>
 
       {detail.subway.length > 0 ? (
@@ -231,8 +244,7 @@ export function LocationPanel({ campusId }: { campusId: Campus["id"] }) {
 
       {detail.subway.length === 0 ? (
         <p className="mt-8 rounded-xl border border-line bg-surface p-6 text-sm text-muted">
-          {campus.name} 교통편 안내는 준비 중입니다. 방문 전 {campus.phone} 으로 문의해
-          주세요.
+          {campus.name} 교통편 안내는 준비 중입니다.
         </p>
       ) : null}
     </div>

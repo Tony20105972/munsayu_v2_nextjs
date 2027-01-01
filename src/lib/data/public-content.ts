@@ -71,22 +71,24 @@ export async function loadEventGroups(): Promise<EventCardView[]> {
     const campus = CAMPUSES.find((item) => item.name === event.campusName);
     return {
       ...view,
-      contactLine: campus ? `문의 : ${campus.phone}` : CONSULT_CENTER_LINE,
+      contactLine: campus?.phone ? `문의 : ${campus.phone}` : CONSULT_CENTER_LINE,
     };
   });
 }
 
-/** 설명회 연사 이름 → 소속 팀 소개 페이지. 대치·분당 강사진을 모두 합친다. */
+/** 설명회 연사 이름 → 소속 팀 소개 페이지. 대치·분당·동탄 강사진을 모두 합친다. */
 export async function loadEventSpeakerLinks(): Promise<
   readonly { name: string; href: string }[]
 > {
-  const [daechi, bundang] = await Promise.all([
+  const [daechi, bundang, dongtan] = await Promise.all([
     loadInstructors(),
     loadBundangInstructors(),
+    loadDongtanInstructors(),
   ]);
   return [
     ...daechi.map((instructor) => ({ name: instructor.name, href: "/sub/abouttch1" })),
     ...bundang.map((instructor) => ({ name: instructor.name, href: "/sub/abouttch2" })),
+    ...dongtan.map((instructor) => ({ name: instructor.name, href: "/sub/abouttch4" })),
   ];
 }
 
@@ -137,6 +139,12 @@ export async function loadInstructors(): Promise<InstructorCardView[]> {
 export async function loadBundangInstructors(): Promise<InstructorCardView[]> {
   const instructors = await listInstructors();
   return selectInstructorsByTeamKeyword(instructors, "분당");
+}
+
+/** 동탄점 강사진. 팀 이름에 `동탄` 이 들어간 강사만 추린다. */
+export async function loadDongtanInstructors(): Promise<InstructorCardView[]> {
+  const instructors = await listInstructors();
+  return selectInstructorsByTeamKeyword(instructors, "동탄");
 }
 
 /**

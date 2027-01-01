@@ -30,7 +30,7 @@ export function SiteFooter() {
             ))}
           </p>
           <ul className="mt-6 space-y-2">
-            {CAMPUSES.map((campus) => (
+            {CAMPUSES.filter((campus) => campus.phone).map((campus) => (
               <li key={campus.id} className="text-xl font-bold text-accent">
                 <strong className="font-bold">{campus.name} :</strong>{" "}
                 <a href={campus.telHref} className="hover:underline">
@@ -122,7 +122,8 @@ export function SiteFooter() {
             {CAMPUSES.map((campus) => (
               <p key={`address-${campus.id}`}>
                 <strong className="font-bold text-white/85">{campus.name} :</strong>{" "}
-                {campus.address} (TEL: {campus.phone})
+                {campus.address}
+                {campus.phone ? ` (TEL: ${campus.phone})` : null}
               </p>
             ))}
             <p className="mt-2">{BUSINESS_INFO.representative}</p>

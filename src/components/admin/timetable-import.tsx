@@ -71,7 +71,7 @@ export function TimetableImport() {
       <div>
         <h2 className="font-bold text-ink">엑셀로 한 번에 바꾸기 (임시)</h2>
         <p className="mt-1 text-sm text-muted">
-          대치점·분당점 시트만 읽습니다. 파일은 서버에 남기지 않습니다.
+          대치점·분당점·동탄점 시트만 읽습니다. 파일은 서버에 남기지 않습니다.
         </p>
         <a
           href="/api/admin/timetable-import/backup"

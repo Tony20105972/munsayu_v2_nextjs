@@ -82,7 +82,7 @@ export function Timetable({
             초등 문해력 수강신청 시간표
           </h1>
         </section>
-        <nav aria-label="시간표 지점 선택" className="mt-8 grid grid-cols-2 gap-2">
+        <nav aria-label="시간표 지점 선택" className="mt-8 grid grid-cols-3 gap-2">
           {CAMPUSES.map((item) => (
             <Link
               key={item.id}
@@ -301,7 +301,9 @@ function CourseDetail({
           </div>
         </section>
       </div>
-      <div className="grid grid-cols-2 gap-3 border-t border-line p-4">
+      <div
+        className={`grid gap-3 border-t border-line p-4 ${campus.telHref ? "grid-cols-2" : "grid-cols-1"}`}
+      >
         <button
           type="button"
           disabled={!course.intakeOpen}
@@ -310,12 +312,14 @@ function CourseDetail({
         >
           {course.intakeOpen ? "수강 예약" : "접수마감"}
         </button>
-        <a
-          href={campus.telHref}
-          className="u-btn u-tap-target rounded-lg border border-line px-4 py-3 text-center font-bold text-ink"
-        >
-          상담 전화
-        </a>
+        {campus.telHref ? (
+          <a
+            href={campus.telHref}
+            className="u-btn u-tap-target rounded-lg border border-line px-4 py-3 text-center font-bold text-ink"
+          >
+            상담 전화
+          </a>
+        ) : null}
       </div>
     </ModalDialog>
   );

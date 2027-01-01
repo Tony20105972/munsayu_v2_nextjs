@@ -25,6 +25,8 @@ const PUBLIC_PATHS = [
   { path: "/sub/abouttch1", priority: 0.7, changeFrequency: "monthly" },
   { path: "/sub/abouttch2", priority: 0.7, changeFrequency: "monthly" },
   { path: "/sub/abouttch3", priority: 0.7, changeFrequency: "monthly" },
+  { path: "/sub/abouttch4", priority: 0.7, changeFrequency: "monthly" },
+  { path: "/sub/schedule.d", priority: 0.9, changeFrequency: "weekly" },
   { path: "/sub/schedule.n", priority: 0.9, changeFrequency: "weekly" },
   { path: "/sub/schedule.g", priority: 0.9, changeFrequency: "weekly" },
   { path: "/sub/Presentation", priority: 0.9, changeFrequency: "weekly" },
