@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 
 import {
   AdminFieldGrid,
@@ -101,10 +101,7 @@ function CourseFields({
         autoComplete="off"
         errors={fieldErrors.scheduleText}
       />
-      <AdminTextField
-        name="startDate"
-        label="개강일"
-        type="date"
+      <StartDateField
         defaultValue={defaults.startDate}
         errors={fieldErrors.startDate}
       />
@@ -149,6 +146,40 @@ function CourseFields({
         />
       </div>
     </AdminFieldGrid>
+  );
+}
+
+/** 날짜 입력칸은 기기에 따라 지우는 버튼이 없어 따로 둔다. */
+function StartDateField({
+  defaultValue,
+  errors,
+}: {
+  defaultValue: string;
+  errors?: readonly string[];
+}) {
+  const wrapper = useRef<HTMLDivElement>(null);
+
+  return (
+    <div ref={wrapper}>
+      <AdminTextField
+        name="startDate"
+        label="개강일"
+        type="date"
+        hint="비워 두면 공개 화면에 ‘개강일 추후 안내’로 보입니다."
+        defaultValue={defaultValue}
+        errors={errors}
+      />
+      <button
+        type="button"
+        onClick={() => {
+          const input = wrapper.current?.querySelector("input");
+          if (input) input.value = "";
+        }}
+        className="mt-1 text-xs font-bold text-brand underline"
+      >
+        개강일 비우기
+      </button>
+    </div>
   );
 }
 
