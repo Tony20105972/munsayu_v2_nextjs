@@ -106,6 +106,8 @@ function securityHeaders(): Record<string, string> {
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob: https://*.public.blob.vercel-storage.com https://www.google-analytics.com",
     "font-src 'self'",
+    // 오시는 길의 구글 지도 끼워 넣기. maps.google.com 은 www.google.com 으로 넘어간다.
+    "frame-src https://maps.google.com https://www.google.com",
     `connect-src 'self' https://www.google-analytics.com https://www.googletagmanager.com${blobUploadOrigins}`,
     "frame-ancestors 'none'",
     "base-uri 'self'",

@@ -10,7 +10,8 @@ import { CAMPUSES, type Campus } from "@/lib/site-config";
  *
  * 레거시 분당점 탭의 「버스 이용 시」 표는 머리글(`정류장명 (정류장번호)` ·
  * `운행 버스 노선`)만 있고 **줄이 하나도 없다.** 그래서 신규도 버스 칸을 비워 둔다.
- * 레거시의 지도 iframe은 외부 요청을 만들어 신규 화면에서는 지도 서비스 링크만 제공한다. // ASM-050
+ * 지점 주소 줄 아래에 구글 지도를 끼워 넣고, 그 아래에 지도 서비스 링크를 둔다.
+ * (사용자 요청 2027-01-01, ASM-050 대체). CSP `frame-src` 는 proxy.ts 에 있다.
  */
 
 type TransitLine = {
@@ -26,6 +27,8 @@ type BusStop = {
 
 type LocationDetail = {
   campus: Campus;
+  /** 지도에 핀을 찍을 도로명 주소 */
+  mapQuery: string;
   addressDetail: string | null;
   nearbyBadge: string | null;
   walkingNotes: readonly string[];
@@ -39,6 +42,7 @@ const BUNDANG = CAMPUSES[1];
 const LOCATION_DETAILS: readonly LocationDetail[] = [
   {
     campus: DAECHI,
+    mapQuery: "서울특별시 강남구 도곡로 515",
     addressDetail: "(도곡로 515, 한도빌딩)",
     nearbyBadge: "역세권 인근",
     walkingNotes: ["한티역 2번 출구 도보 15분", "대치역 3번 출구 도보 9분"],
@@ -62,6 +66,7 @@ const LOCATION_DETAILS: readonly LocationDetail[] = [
   },
   {
     campus: BUNDANG,
+    mapQuery: "경기도 성남시 분당구 내정로173번길 1",
     addressDetail: "(내정로173번길 1)",
     nearbyBadge: null,
     walkingNotes: [
@@ -129,6 +134,15 @@ export function LocationPanel({ campusId }: { campusId: Campus["id"] }) {
           </span>
         ) : null}
       </div>
+
+      <iframe
+        title={`문사유 ${campus.name} 약도`}
+        src={`https://maps.google.com/maps?q=${encodeURIComponent(detail.mapQuery)}&z=17&hl=ko&output=embed`}
+        loading="lazy"
+        referrerPolicy="no-referrer-when-downgrade"
+        allowFullScreen
+        className="mt-4 h-80 w-full rounded-xl border border-line sm:h-[480px]"
+      />
 
       <ul className="mt-4 flex flex-wrap gap-3">
         {mapLinks(campus.address).map((link) => (
