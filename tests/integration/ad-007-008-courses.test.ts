@@ -70,7 +70,10 @@ describe("AD-007/008 시간표·강좌 신청 관리", () => {
     expect(saved.intakeStatus).toBe("CLOSED");
 
     const deleted = await courseDelete(
-      makeRequest("DELETE", `/api/admin/courses/${id}`, { cookie }),
+      makeRequest("DELETE", `/api/admin/courses/${id}`, {
+        cookie,
+        headers: { "X-Confirm-Delete": "true" },
+      }),
       routeContext({ id }),
     );
     expect(deleted.status).toBe(200);

@@ -14,6 +14,7 @@ import {
   memberCookie,
   newIdempotencyKey,
   resetDatabase,
+  xlsxTable,
 } from "./helpers";
 import { ensureConsultationTypes } from "@/server/services/consultations";
 import {
@@ -333,7 +334,7 @@ describe("AD-010 설명회 알림 신청", () => {
       makeRequest("GET", "/api/admin/sms-subscriptions/export", { cookie }),
     );
     expect(response.status).toBe(200);
-    expect((await response.text()).split("\r\n")).toHaveLength(2);
+    expect(await xlsxTable(response)).toHaveLength(2);
 
     const audit = await db.auditLog.findFirst({
       where: { action: "CSV_EXPORT", resourceType: "SmsSubscription" },
