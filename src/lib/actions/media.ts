@@ -55,6 +55,7 @@ const PUBLIC_IMAGE_PATHS = [
   "/sub/Facility",
   "/sub/abouttch1",
   "/sub/abouttch2",
+  "/sub/abouttch4",
 ] as const;
 
 function revalidateAll(...extra: string[]): void {

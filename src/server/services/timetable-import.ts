@@ -7,7 +7,8 @@ import { conflict } from "@/server/errors";
 import { summarizeFilter, writeAuditLog } from "@/server/services/audit";
 
 export const TIMETABLE_IMPORT_MAX_BYTES = 1024 * 1024;
-const SHEET_CAMPUSES: Record<string, string> = { 대치점: "대치본원", 분당점: "분당점" };
+const TEAM_BY_CAMPUS: Record<string, string> = { 대치본원: "대치팀", 분당점: "분당팀", 동탄점: "동탄팀" };
+const SHEET_CAMPUSES: Record<string, string> = { 대치점: "대치본원", 분당점: "분당점", 동탄점: "동탄점" };
 const REQUIRED_HEADERS = [
   "요일",
   "시작시간",
@@ -177,7 +178,7 @@ export async function readTimetableWorkbook(
     issues.push({
       sheet: "",
       row: 0,
-      reason: "대치점 또는 분당점 시트를 찾지 못했습니다.",
+      reason: "대치점·분당점·동탄점 시트를 찾지 못했습니다.",
     });
   const seen = new Set<string>();
   for (const row of rows) {
@@ -208,7 +209,7 @@ export async function previewTimetableImport(
       },
     }),
     db.instructorTeam.findMany({
-      where: { name: { in: ["대치팀", "분당팀"] } },
+      where: { name: { in: ["대치팀", "분당팀", "동탄팀"] } },
       select: { id: true, name: true },
     }),
   ]);
@@ -289,7 +290,7 @@ export async function previewTimetableImport(
   for (const row of parsed.rows) {
     const instructor = instructorByName.get(row.ownerLabel);
     const team = teams.find(
-      (item) => item.name === (row.campusName === "대치본원" ? "대치팀" : "분당팀"),
+      (item) => item.name === TEAM_BY_CAMPUS[row.campusName],
     );
     if (
       instructor &&

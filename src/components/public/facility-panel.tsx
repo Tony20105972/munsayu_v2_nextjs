@@ -86,8 +86,11 @@ const BUNDANG_FEATURES: readonly FeatureCard[] = [
   },
 ];
 
+/** 시설 사진이 준비된 지점. */
+type FacilityCampusId = Exclude<Campus["id"], "dongtan">;
+
 const CAMPUS_INTRO: Record<
-  Campus["id"],
+  FacilityCampusId,
   {
     eyebrow: string;
     heading: string;
@@ -142,7 +145,7 @@ async function ManagedSlideCarousel({
   campusId,
   campusLabel,
 }: {
-  campusId: Campus["id"];
+  campusId: FacilityCampusId;
   campusLabel: string;
 }) {
   await connection();
@@ -183,7 +186,7 @@ function ContactCard({ heading, body }: { heading: string; body: string }) {
   );
 }
 
-export function FacilityPanel({ campusId }: { campusId: Campus["id"] }) {
+export function FacilityPanel({ campusId }: { campusId: FacilityCampusId }) {
   const campus = CAMPUSES.find((item) => item.id === campusId);
 
   if (!campus) {

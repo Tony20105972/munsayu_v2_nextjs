@@ -3,6 +3,7 @@ import { CAMPUSES, EXTERNAL_LINKS } from "@/lib/site-config";
 
 const DAECHI = CAMPUSES[0];
 const BUNDANG = CAMPUSES[1];
+const DONGTAN = CAMPUSES[2];
 
 /**
  * 진단평가·입학상담 안내. `/sub/about` 3번 탭과 `/sub/abouttch3` 이 함께 쓴다.
@@ -79,7 +80,8 @@ export function DiagnosisSection({
           <div>
             <dt className="font-bold text-ink">상담 문의</dt>
             <dd className="mt-1 text-muted">
-              {DAECHI.name} ({DAECHI.phone}) / {BUNDANG.name} ({BUNDANG.phone})
+              {DAECHI.name} ({DAECHI.phone}) / {BUNDANG.name} ({BUNDANG.phone}) /{" "}
+              {DONGTAN.name}
             </dd>
           </div>
           <div>

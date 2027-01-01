@@ -104,7 +104,7 @@ export function EventList({
     <div className="mx-auto max-w-6xl px-4 py-12 @container">
       <section className="rounded-[20px] bg-[linear-gradient(120deg,var(--color-banner-start),var(--color-banner-end))] px-6 py-12 text-center sm:py-16">
         <span className="rounded-lg bg-white px-3 py-1.5 text-sm font-extrabold text-accent">
-          문해와 사유 대치본원 · 분당점
+          문해와 사유 대치본원 · 분당점 · 동탄점
         </span>
         <h2 className="mt-4 text-3xl font-extrabold tracking-tight text-white sm:text-5xl">
           현장설명회 예약
@@ -427,8 +427,9 @@ function EventDetail({
     minute: "2-digit",
     hour12: true,
   }).format(date);
-  const telHref =
-    CAMPUSES.find((item) => item.name === event.campusName)?.telHref ?? CAMPUSES[0].telHref;
+  const eventCampus = CAMPUSES.find((item) => item.name === event.campusName);
+  // 번호가 없는 지점은 다른 지점 번호를 대신 걸지 않는다.
+  const telHref = eventCampus ? eventCampus.telHref : CAMPUSES[0].telHref;
   const canApply = !past && !event.isClosed;
 
   async function copy() {
@@ -495,7 +496,9 @@ function EventDetail({
           ) : null}
         </div>
       </div>
-      <div className="grid grid-cols-2 gap-3 border-t border-line p-4">
+      <div
+        className={`grid gap-3 border-t border-line p-4 ${telHref ? "grid-cols-2" : "grid-cols-1"}`}
+      >
         <button
           type="button"
           disabled={!canApply}
@@ -504,12 +507,14 @@ function EventDetail({
         >
           {past ? "종료된 설명회" : canApply ? "설명회 신청" : event.statusLabel}
         </button>
-        <a
-          href={telHref}
-          className="u-btn u-tap-target rounded-lg border border-line px-4 py-3 text-center font-bold text-ink"
-        >
-          상담 전화
-        </a>
+        {telHref ? (
+          <a
+            href={telHref}
+            className="u-btn u-tap-target rounded-lg border border-line px-4 py-3 text-center font-bold text-ink"
+          >
+            상담 전화
+          </a>
+        ) : null}
       </div>
     </ModalDialog>
   );

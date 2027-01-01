@@ -209,7 +209,7 @@ export function TeamCreateForm() {
           <AdminTextField
             name="name"
             label="팀 이름"
-            hint="예) 대치팀, 분당팀, 컨설팅팀"
+            hint="예) 대치팀, 분당팀, 동탄팀, 컨설팅팀"
             autoComplete="off"
             required
             errors={fieldErrors.name}

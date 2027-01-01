@@ -23,11 +23,12 @@ export default function FacilityPage() {
       />
       <Tabs
         label="지점 선택"
-        items={CAMPUSES.map((campus) => ({
+        // 동탄점은 시설 사진이 준비되면 추가한다.
+        items={CAMPUSES.flatMap((campus) => campus.id === "dongtan" ? [] : [{
           id: campus.id,
           label: campus.name,
           panel: <FacilityPanel campusId={campus.id} />,
-        }))}
+        }])}
       />
     </>
   );
