@@ -1,6 +1,8 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
-import type { CSSProperties } from "react";
+import { useEffect, useRef, useState, type MouseEvent, type TouchEvent } from "react";
 import { DEFAULT_HOME_BANNERS, type HomeBannerView } from "@/lib/images";
 
 /**
@@ -11,21 +13,17 @@ import { DEFAULT_HOME_BANNERS, type HomeBannerView } from "@/lib/images";
  * 배너를 하나도 만들지 않았거나 DB 를 읽지 못하면 `DEFAULT_HOME_BANNERS`(Phase 3 문구
  * 그대로)로 그린다. 화면이 멈추는 일은 없다.
  *
- * 슬라이드는 한 칸(grid 1/1)에 겹쳐 두고 투명도만 바꿔 돌린다. 레거시도 CSS background
- * 슬라이드였다. (EV-0012) 움직임을 줄이도록 설정한 환경에서는 첫 장만 보인다.
+ * 슬라이드는 한 칸(grid 1/1)에 겹쳐 두고 보이는 한 장만 바꾼다. 6초마다 자동으로 넘어가고,
+ * 배너 클릭(버튼 제외)·좌우 화살표·점·밀어넘기기로도 넘길 수 있다.
+ * 움직임을 줄이도록 설정한 환경에서는 자동으로 넘어가지 않는다.
  *
  * 보조기기에는 **첫 슬라이드만** 읽힌다. 자동으로 돌아가는 같은 성격의 홍보 문구를
  * 여러 번 읽어 주면 오히려 방해가 되기 때문이다. 꼭 전달할 안내는 첫 슬라이드에
  * 넣어야 한다. // ASM-092
  */
 
-/** 슬라이드 한 장이 보이는 시간(초). 3장이면 한 바퀴 18초로 Phase 3 과 같다. */
-const SLIDE_SECONDS = 6;
-
-type SlideStyle = CSSProperties & {
-  "--home-hero-cycle": string;
-  "--home-hero-delay": string;
-};
+/** 슬라이드 한 장이 자동으로 보이는 시간(ms). */
+const SLIDE_MS = 6000;
 
 function SlideButtons({ banner }: { banner: HomeBannerView }) {
   const primary = banner.primaryLabel && banner.primaryHref;
@@ -55,17 +53,12 @@ function SlideButtons({ banner }: { banner: HomeBannerView }) {
   );
 }
 
-/**
- * 저장된 줄바꿈을 화면의 줄바꿈으로 보여 준다. 관리자가 넣은 값은 글자로만 쓰고
- * HTML 로 해석하지 않는다. Phase 3 가 쓰던 `<br />` 모양을 그대로 유지한다.
- */
-function MultilineText({ value }: { value: string }) {
-  const lines = value.split("\n");
+/** 제목은 관리자가 넣은 줄바꿈을 지키고, 각 줄 안에서만 길이를 고르게 나눈다. */
+function HeadlineText({ value }: { value: string }) {
   return (
     <>
-      {lines.map((line, index) => (
-        <span key={`${index}-${line}`}>
-          {index > 0 ? <br /> : null}
+      {value.split("\n").map((line, index) => (
+        <span key={`${index}-${line}`} className="block text-balance">
           {line}
         </span>
       ))}
@@ -79,24 +72,58 @@ export function HomeHero({
   banners?: readonly HomeBannerView[];
 }) {
   const slides = banners.length > 0 ? banners : DEFAULT_HOME_BANNERS;
-  const cycleSeconds = slides.length * SLIDE_SECONDS;
+  const count = slides.length;
+  const [current, setCurrent] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const touchX = useRef<number | null>(null);
+  const active = current % count;
+
+  function move(step: number) {
+    setCurrent((index) => (index + step + count) % count);
+  }
+
+  useEffect(() => {
+    if (count < 2 || paused) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setTimeout(() => setCurrent((active + 1) % count), SLIDE_MS);
+    return () => window.clearTimeout(timer);
+  }, [active, count, paused]);
+
+  function handleClick(event: MouseEvent) {
+    if (count < 2 || (event.target as HTMLElement).closest("a, button")) return;
+    move(1);
+  }
+
+  function handleTouchEnd(event: TouchEvent) {
+    const start = touchX.current;
+    touchX.current = null;
+    if (start === null || count < 2) return;
+    const distance = event.changedTouches[0].clientX - start;
+    if (Math.abs(distance) > 50) move(distance < 0 ? 1 : -1);
+  }
 
   return (
-    <section className="relative isolate overflow-hidden bg-banner-start text-white">
+    <section
+      aria-roledescription="carousel"
+      aria-label="메인 배너"
+      className={`relative isolate overflow-hidden bg-banner-start text-white ${count > 1 ? "cursor-pointer" : ""}`}
+      onClick={handleClick}
+      onPointerEnter={(event) => event.pointerType === "mouse" && setPaused(true)}
+      onPointerLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}
+      onTouchStart={(event) => {
+        touchX.current = event.touches[0].clientX;
+      }}
+      onTouchEnd={handleTouchEnd}
+    >
       <div className="grid">
         {slides.map((banner, index) => {
-          const style: SlideStyle = {
-            "--home-hero-cycle": `${cycleSeconds}s`,
-            "--home-hero-delay": `${index * SLIDE_SECONDS}s`,
-          };
-
           return (
             <div
               key={banner.id}
-              style={style}
-              /* 첫 장만 보조기기에 읽힌다. 나머지는 같은 자리에서 돌아가는 장식이다. // ASM-092 */
-              aria-hidden={index > 0 ? "true" : undefined}
-              className="home-hero-slide relative col-start-1 row-start-1"
+              aria-hidden={index !== active}
+              className={`relative col-start-1 row-start-1 transition-[opacity,visibility] duration-500 ${index === active ? "visible opacity-100" : "invisible opacity-0"}`}
             >
               {/*
                 CSS 배경 대신 `next/image` 를 쓴다. 배경은 화면 크기에 맞춰 줄여 주지
@@ -135,17 +162,17 @@ export function HomeHero({
                 */}
                 {index === 0 ? (
                   <h1 className="mt-6 max-w-3xl text-3xl font-bold leading-snug tracking-tight sm:text-5xl">
-                    <MultilineText value={banner.headline} />
+                    <HeadlineText value={banner.headline} />
                   </h1>
                 ) : (
                   <p className="mt-6 max-w-3xl text-3xl font-bold leading-snug tracking-tight sm:text-5xl">
-                    <MultilineText value={banner.headline} />
+                    <HeadlineText value={banner.headline} />
                   </p>
                 )}
 
                 {banner.body ? (
-                  <p className="mt-6 max-w-2xl text-sm leading-relaxed text-white/85 sm:text-base">
-                    <MultilineText value={banner.body} />
+                  <p className="mt-6 max-w-[65ch] text-pretty text-sm leading-relaxed text-white/85 sm:text-base">
+                    {banner.body.replace(/\s*\n\s*/g, " ")}
                   </p>
                 ) : null}
 
@@ -155,6 +182,41 @@ export function HomeHero({
           );
         })}
       </div>
+
+      {count > 1 ? (
+        <div className="absolute inset-x-0 bottom-3 flex items-center justify-center gap-1">
+          <button
+            type="button"
+            aria-label="이전 배너"
+            className="u-icon-btn u-icon-btn--prev u-tap-target rounded-full text-xl"
+            onClick={() => move(-1)}
+          >
+            <span aria-hidden="true">‹</span>
+          </button>
+          {slides.map((banner, index) => (
+            <button
+              key={banner.id}
+              type="button"
+              aria-label={`${index + 1}번째 배너 보기`}
+              aria-current={index === active}
+              className="u-tap-target flex items-center justify-center"
+              onClick={() => setCurrent(index)}
+            >
+              <span
+                className={`h-2.5 w-2.5 rounded-full ${index === active ? "bg-accent" : "bg-white/50"}`}
+              />
+            </button>
+          ))}
+          <button
+            type="button"
+            aria-label="다음 배너"
+            className="u-icon-btn u-icon-btn--next u-tap-target rounded-full text-xl"
+            onClick={() => move(1)}
+          >
+            <span aria-hidden="true">›</span>
+          </button>
+        </div>
+      ) : null}
     </section>
   );
 }

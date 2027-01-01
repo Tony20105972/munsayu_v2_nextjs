@@ -61,17 +61,6 @@ export function SiteHeader() {
             <Link href="/register" className="u-link">
               회원가입
             </Link>
-            <Link href="/admin" className="u-link">
-              관리자
-            </Link>
-            <a
-              href="https://munsayu-teacher-system-6g8o.vercel.app/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="u-link"
-            >
-              강사관리시스템
-            </a>
           </div>
         </div>
       </div>
@@ -114,10 +103,10 @@ export function SiteHeader() {
               const isOpen = openMenu === menu.label;
 
               return (
-                <li key={menu.label} className="relative">
+                <li key={menu.label} className="relative [&:last-child>ul]:left-auto [&:last-child>ul]:right-0">
                   <button
                     type="button"
-                    className="u-link u-btn u-tap-target rounded-md px-4 py-2 text-sm font-bold text-ink hover:text-brand focus-visible:text-brand"
+                    className="u-link u-btn u-tap-target whitespace-nowrap rounded-md px-2 py-2 text-[17px] font-bold xl:px-4 xl:text-xl text-ink hover:text-brand focus-visible:text-brand"
                     aria-expanded={isOpen}
                     onClick={() =>
                       setOpenMenu((current) =>
@@ -149,7 +138,7 @@ export function SiteHeader() {
                       <li key={`${menu.label}-${item.label}`}>
                         <Link
                           href={item.href}
-                          className="u-link block px-4 py-2 text-sm text-ink hover:bg-canvas hover:text-brand focus-visible:bg-canvas focus-visible:text-brand"
+                          className="u-link block whitespace-nowrap px-4 py-2 text-base text-ink hover:bg-canvas hover:text-brand focus-visible:bg-canvas focus-visible:text-brand"
                           onClick={closeAll}
                         >
                           {item.label}
@@ -171,13 +160,13 @@ export function SiteHeader() {
             <ul className="flex flex-col gap-5">
               {MAIN_NAV.map((menu) => (
                 <li key={`mobile-${menu.label}`}>
-                  <p className="text-sm font-bold text-ink">{menu.label}</p>
+                  <p className="text-lg font-bold text-ink">{menu.label}</p>
                   <ul className="mt-2 flex flex-col gap-2 pl-3">
                     {menu.items.map((item) => (
                       <li key={`mobile-${menu.label}-${item.label}`}>
                         <Link
                           href={item.href}
-                          className="u-link u-tap-target flex items-center py-1 text-sm text-muted hover:text-brand"
+                          className="u-link u-tap-target flex items-center py-1 text-base text-muted hover:text-brand"
                           onClick={closeAll}
                         >
                           {item.label}
@@ -187,26 +176,6 @@ export function SiteHeader() {
                   </ul>
                 </li>
               ))}
-              <li>
-                <Link
-                  href="/admin"
-                  className="u-link u-tap-target flex items-center py-1 text-sm font-bold text-ink hover:text-brand"
-                  onClick={closeAll}
-                >
-                  관리자
-                </Link>
-              </li>
-              <li>
-                <a
-                  href="https://munsayu-teacher-system-6g8o.vercel.app/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="u-link u-tap-target flex items-center py-1 text-sm font-bold text-ink hover:text-brand"
-                  onClick={closeAll}
-                >
-                  강사관리시스템
-                </a>
-              </li>
             </ul>
           </div>
         ) : null}

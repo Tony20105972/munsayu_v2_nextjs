@@ -166,7 +166,6 @@ export function HomeCurriculum() {
       description={
         <>
           초등 고학년, 읽기와 표현의 기초를 단단하게
-          <br />
           초5·초6의 학습 단계에 맞춰 이해·사고·표현을 연결합니다.
         </>
       }
