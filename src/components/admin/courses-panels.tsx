@@ -175,7 +175,7 @@ function StartDateField({
           const input = wrapper.current?.querySelector("input");
           if (input) input.value = "";
         }}
-        className="mt-1 text-xs font-bold text-brand underline"
+        className="u-btn u-tap-target mt-2 inline-flex cursor-pointer items-center justify-center rounded-md border border-brand bg-surface px-4 py-2 text-sm font-bold text-brand hover:bg-canvas focus-visible:bg-canvas"
       >
         개강일 비우기
       </button>
